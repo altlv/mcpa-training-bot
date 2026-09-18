@@ -51,8 +51,9 @@ describe('Question Bank Data Integrity', () => {
       }
     });
 
-    it('should have at least 300 questions total', () => {
-      assert.ok(allQuestions.length >= 300, `Only ${allQuestions.length} questions found, expected 300+`);
+    // The curated v2.1 bank (data/QUESTIONS-V2-README.md) is 200 items; this is a floor, not an inventory.
+    it('should have at least 200 questions total', () => {
+      assert.ok(allQuestions.length >= 200, `Only ${allQuestions.length} questions found, expected 200+`);
     });
 
     it('every question should have required fields', () => {
@@ -369,5 +370,98 @@ describe('Question Bank Data Integrity', () => {
       assert.strictEqual(dupes.length, 0,
         `Suspicious duplicate options:\n${dupes.join('\n')}`);
     });
+  });
+});
+
+/**
+ * Study topics (data/topics.json) - the curated layer the picker offers instead of the bank's
+ * raw tags. These tests exist because the layer can only stay usable if it stays complete: a
+ * tag that belongs to no topic silently disappears from the study menu, and a topic whose tags
+ * have left the bank shows "(0)" to a learner who then picks it and gets nothing.
+ */
+describe('Study Topics', () => {
+  const topicsFile = path.join(__dirname, '../data/topics.json');
+  const questionService = require('../src/services/questionService');
+
+  let topics;
+  let tagsInBank;
+
+  before(() => {
+    topics = JSON.parse(fs.readFileSync(topicsFile, 'utf8')).topics;
+    questionService.loadQuestions();
+    tagsInBank = new Set(questionService.getAllQuestions().flatMap(q => q.tags || []));
+  });
+
+  it('assigns every tag in the question bank to a topic', () => {
+    const mapped = new Set(topics.flatMap(t => t.tags));
+    const orphans = [...tagsInBank].filter(tag => !mapped.has(tag)).sort();
+    assert.deepStrictEqual(orphans, [],
+      `these tags belong to no topic, so no learner can reach their questions from the picker: ${orphans.join(', ')}`);
+  });
+
+  it('assigns each tag to exactly one topic', () => {
+    const seen = new Map();
+    const clashes = [];
+    for (const topic of topics) {
+      for (const tag of topic.tags) {
+        if (seen.has(tag)) clashes.push(`${tag}: ${seen.get(tag)} + ${topic.id}`);
+        seen.set(tag, topic.id);
+      }
+    }
+    assert.deepStrictEqual(clashes, [],
+      `a tag in two topics double-counts its questions: ${clashes.join(' | ')}`);
+  });
+
+  it('names no tag that has left the question bank', () => {
+    const ghosts = topics.flatMap(t => t.tags).filter(tag => !tagsInBank.has(tag)).sort();
+    assert.deepStrictEqual(ghosts, [],
+      `these topic tags match no question any more: ${ghosts.join(', ')}`);
+  });
+
+  it('gives every topic at least one question, an id, a label and a domain', () => {
+    const empty = [];
+    for (const topic of topics) {
+      assert.ok(topic.id && topic.label && topic.domain, `topic is missing id/label/domain: ${JSON.stringify(topic)}`);
+      if (questionService.getQuestionsByTopics([topic.id]).length === 0) empty.push(topic.id);
+    }
+    assert.deepStrictEqual(empty, [], `topics offering no questions: ${empty.join(', ')}`);
+  });
+
+  it('uses only domain names the question bank uses', () => {
+    const bankDomains = new Set(questionService.getAllQuestions().map(q => q.domain).filter(Boolean));
+    const unknown = [...new Set(topics.map(t => t.domain))].filter(d => !bankDomains.has(d));
+    assert.deepStrictEqual(unknown, [],
+      `topic domains that appear on no question: ${unknown.join(', ')}`);
+  });
+
+  it('selects only the questions a topic claims', () => {
+    // Asserted at the service, not over HTTP: the API suite reuses an already-running server
+    // when it finds one, so a mutation to this code can go unseen there. Here it cannot.
+    for (const topic of topics) {
+      const claimed = new Set(topic.tags);
+      const selected = questionService.getQuestionsByTopics([topic.id]);
+      const strays = selected.filter(q => !(q.tags || []).some(tag => claimed.has(tag)));
+      assert.deepStrictEqual(strays.map(q => q.id), [],
+        `topic ${topic.id} returned questions it does not claim: ${strays.slice(0, 5).map(q => q.id).join(', ')}`);
+    }
+  });
+
+  it('keeps topics distinct: no topic returns the entire bank', () => {
+    const total = questionService.getAllQuestions().length;
+    const greedy = topics
+      .filter(t => questionService.getQuestionsByTopics([t.id]).length === total)
+      .map(t => t.id);
+    assert.deepStrictEqual(greedy, [],
+      `these topics select every question in the bank, so picking them means nothing: ${greedy.join(', ')}`);
+  });
+
+  it('covers the whole bank: every question is reachable through some topic', () => {
+    const all = questionService.getAllQuestions();
+    const reachable = new Set(
+      questionService.getQuestionsByTopics(topics.map(t => t.id)).map(q => q.id)
+    );
+    const unreachable = all.filter(q => !reachable.has(q.id)).map(q => q.id);
+    assert.deepStrictEqual(unreachable, [],
+      `questions no topic selection can reach: ${unreachable.slice(0, 10).join(', ')}`);
   });
 });

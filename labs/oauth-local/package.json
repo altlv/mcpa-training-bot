@@ -1,0 +1,24 @@
+{
+  "name": "mcp-oauth-local-lab",
+  "version": "1.0.0",
+  "description": "MCP lab: OAuth 2.1 authorization for a Streamable HTTP server, with a local authorization server (no external console)",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "start:as": "node build/authorization-server.js",
+    "start:rs": "node build/resource-server.js",
+    "start": "node build/start-both.js",
+    "test": "npm run build && cd build && node --test",
+    "mutate": "node scripts/mutate.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.5.1",
+    "typescript": "^7.0.2"
+  }
+}

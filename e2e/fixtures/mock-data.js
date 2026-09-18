@@ -15,6 +15,27 @@ const mockTags = {
   totalQuestions: 65,
 };
 
+/** Study topics as /api/topics serves them: grouped by exam domain. */
+const mockTopics = {
+  domains: [
+    {
+      domain: 'Security & Governance',
+      topics: [
+        { id: 'oauth-and-tokens', label: 'OAuth 2.1, scopes and tokens', blurb: 'Authorization and tokens.', count: 19 },
+        { id: 'attacks', label: 'Attack patterns and mitigations', blurb: 'Threat model.', count: 10 },
+      ],
+    },
+    {
+      domain: 'Interactions & Execution',
+      topics: [
+        { id: 'tools', label: 'Tools: definition, discovery and results', blurb: 'Tool definitions.', count: 22 },
+        { id: 'debugging', label: 'Debugging and the Inspector', blurb: 'Reading the wire.', count: 21 },
+      ],
+    },
+  ],
+  totalQuestions: 65,
+};
+
 /** Single-select quiz: first question is radio (single answer) */
 const mockQuizSingleFirst = {
   sessionId: 'test_single_session',
@@ -148,6 +169,7 @@ function buildSubmitResponse(questions, answers) {
 
 export {
   mockTags,
+  mockTopics,
   mockQuizSingleFirst,
   mockQuizMultiFirst,
   buildSubmitResponse,

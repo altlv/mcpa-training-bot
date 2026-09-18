@@ -18,9 +18,12 @@ yarn-debug.log*
 yarn-error.log*
 
 # Regenerable data
-data/results/       # Quiz results (user-specific)
-data/search-index.json  # BM25 index (rebuild with node scripts/build-index.js)
-test-results #e2e results
+# Quiz results (user-specific)
+data/results/
+# BM25 index (rebuild with node scripts/build-index.js)
+data/search-index.json
+# e2e results
+test-results
 
 # Environment variables
 .env
@@ -50,7 +53,8 @@ Desktop.ini
 # Database files
 *.sqlite
 *.sqlite3
-data/chroma/  # ChromaDB local data (regenerable)
+# ChromaDB local data (regenerable)
+data/chroma/
 
 # Quiz data (regenerable, but track schemas)
 # data/questions/bank.json  # Uncomment if you want to track question bank
@@ -98,11 +102,15 @@ archive/
 # ✓ Questions (data/questions/ — study material, worth versioning)
 # ✓ TODO.md
 # ✓ .gitignore itself
-# ================================  
-# Regenerable spec data  
-data/spec-index.json  
-data/specs/  
-  
-# Temp fix scripts  
-fix-*.js 
-src/data/ 
+# ================================
+# Regenerable spec data
+data/spec-index.json
+data/specs/
+
+# Temp fix scripts
+fix-*.js
+src/data/
+
+# labs: secrets never enter the repo
+labs/*/.env
+labs/*/.tokens.json

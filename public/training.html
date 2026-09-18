@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MCPA Training Mode — Quiz + Tutor</title>
+  <title>MCPA Training Mode — Quiz + Study Assistant</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
   <link rel="stylesheet" href="css/style.css">
   <style>
     /* ===== Training Mode Split Layout ===== */
@@ -16,7 +17,8 @@
       display: grid;
       grid-template-columns: 1fr 400px;
       gap: 0;
-      height: calc(100vh - 80px); /* minus header */
+      flex: 1;              /* fills what the shared header leaves, at any header height */
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -165,8 +167,8 @@
       animation: fadeIn var(--transition-normal) ease;
     }
 
-    .answer-feedback.correct { background: #E8F5E9; color: #2E7D32; border: 1px solid #A5D6A7; }
-    .answer-feedback.incorrect { background: #FFEBEE; color: #C62828; border: 1px solid #EF9A9A; }
+    .answer-feedback.correct { background: var(--bg-secondary, #F2EEE6); color: var(--ink, #1C1917); border: 1px solid var(--border-color, #D9D2C4); }
+    .answer-feedback.incorrect { background: #F7E7E5; color: var(--seal-red-dark, #8C1A1F); border: 1px solid #E3B4B1; }
 
     .answer-feedback .feedback-icon { font-size: 20px; }
     .answer-feedback .feedback-text { flex: 1; }
@@ -175,12 +177,12 @@
     .answer-feedback .explanation strong { display: block; margin-bottom: 4px; }
 
     /* Option Correct/Incorrect colors (training mode) */
-    .option-item.correct { background: #E8F5E9; border-color: #4CAF50; }
-    .option-item.correct .option-letter { background: #4CAF50; }
-    .option-item.incorrect { background: #FFEBEE; border-color: #F44336; }
-    .option-item.incorrect .option-letter { background: #F44336; }
-    .option-item.selected.correct { background: #C8E6C9; border-color: #2E7D32; }
-    .option-item.selected.incorrect { background: #FFCDD2; border-color: #C62828; }
+    .option-item.correct { background: var(--bg-secondary, #F2EEE6); border-color: var(--ink, #1C1917); }
+    .option-item.correct .option-letter { background: var(--ink, #1C1917); }
+    .option-item.incorrect { background: #F7E7E5; border-color: var(--seal-red, #C1272D); }
+    .option-item.incorrect .option-letter { background: var(--seal-red, #C1272D); }
+    .option-item.selected.correct { background: var(--bg-tertiary, #E9E3D7); border-color: var(--ink, #1C1917); }
+    .option-item.selected.incorrect { background: #F7E7E5; border-color: var(--seal-red-dark, #8C1A1F); }
 
     /* Responsive: stack on small screens */
     @media (max-width: 900px) {
@@ -197,7 +199,7 @@
       animation: fadeIn 0.15s ease;
     }
     .modal-card {
-      background: var(--bg-primary, #fff);
+      background: var(--bg-primary, var(--paper, #FBF9F5));
       border-radius: var(--radius-lg, 16px);
       padding: 2rem 2.5rem;
       max-width: 480px; width: 90%;
@@ -205,19 +207,19 @@
       box-shadow: 0 20px 60px rgba(0,0,0,0.3);
       animation: slideUp 0.2s ease;
     }
-    .modal-card.correct { border-top: 4px solid #4CAF50; }
-    .modal-card.incorrect { border-top: 4px solid #F44336; }
+    .modal-card.correct { border-top: 4px solid var(--ink, #1C1917); }
+    .modal-card.incorrect { border-top: 4px solid var(--seal-red, #C1272D); }
     .modal-icon { font-size: 3rem; margin-bottom: 0.5rem; }
     .modal-title { font-size: 1.3rem; margin-bottom: 0.5rem; font-weight: 700; }
-    .modal-title.correct { color: #2E7D32; }
-    .modal-title.incorrect { color: #C62828; }
+    .modal-title.correct { color: var(--ink, #1C1917); }
+    .modal-title.incorrect { color: var(--seal-red-dark, #8C1A1F); }
     .modal-correct-answer { 
-      background: #E8F5E9; padding: 0.6rem 1rem; border-radius: 8px;
+      background: var(--bg-secondary, #F2EEE6); padding: 0.6rem 1rem; border-radius: 8px;
       margin: 0.8rem 0; font-size: 0.95rem; text-align: left;
     }
-    .modal-correct-answer strong { color: #2E7D32; }
+    .modal-correct-answer strong { color: var(--ink, #1C1917); }
     .modal-explanation {
-      background: #F5F5F5; padding: 0.8rem 1rem; border-radius: 8px;
+      background: var(--bg-secondary, #F2EEE6); padding: 0.8rem 1rem; border-radius: 8px;
       margin: 0.8rem 0; font-size: 0.9rem; text-align: left; line-height: 1.5;
     }
     .modal-actions { margin-top: 1.2rem; display: flex; gap: 0.8rem; justify-content: center; }
@@ -239,13 +241,13 @@
       border: 1px solid rgba(255,255,255,0.3);
       border-radius: 6px;
       background: rgba(255,255,255,0.15);
-      color: #fff;
+      color: var(--paper, #FBF9F5);
       cursor: pointer;
       max-width: 200px;
     }
     .model-select option {
-      background: #333;
-      color: #fff;
+      background: var(--text-primary, #14110F);
+      color: var(--paper, #FBF9F5);
     }
     .model-status-dot {
       width: 10px;
@@ -254,21 +256,32 @@
       display: inline-block;
       flex-shrink: 0;
     }
-    .model-status-dot.available { background: #4CAF50; }
-    .model-status-dot.rate-limited { background: #FF9800; }
-    .model-status-dot.error { background: #F44336; }
+    .model-status-dot.available { background: var(--ink, #1C1917); }
+    .model-status-dot.rate-limited { background: var(--ink-soft, #4A443E); }
+    .model-status-dot.error { background: var(--seal-red, #C1272D); }
     .model-status-dot.missing { background: #9E9E9E; }
 </style>
 </head>
 <body>
-  <!-- Header -->
-  <header class="header">
-    <div class="container" style="display:flex; justify-content:space-between; align-items:center;">
-      <div>
-        <h1 class="header-title">MCPA Training Mode</h1>
-        <p class="header-subtitle">Quiz + Live Tutor — Learn as you practice</p>
-      </div>
-      <a href="/" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff; border:1px solid rgba(255,255,255,0.4);">← Back to Exam Mode</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/" aria-label="MCPA Training Bot, home">
+        <svg class="brand-mark" viewBox="0 0 195 195" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M25 97.8528L92.8823 29.9706C102.255 20.598 117.451 20.598 126.823 29.9706V29.9706C136.196 39.3431 136.196 54.5391 126.823 63.9117L75.5581 115.177" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+          <path d="M76.2653 114.47L126.823 63.9117C136.196 54.5391 151.392 54.5391 160.765 63.9117L161.118 64.2652C170.491 73.6378 170.491 88.8338 161.118 98.2063L99.7248 159.6C96.6006 162.724 96.6006 167.789 99.7248 170.913L112.331 183.52" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+          <path d="M109.853 46.9411L59.6482 97.1457C50.2757 106.518 50.2757 121.714 59.6482 131.087V131.087C69.0208 140.459 84.2168 140.459 93.5894 131.087L143.794 80.8822" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">MCPA Training Bot</span>
+          <span class="brand-page">Quiz with the study assistant beside it</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Quiz</a>
+        <a href="/exam.html">Practice exam</a>
+        <a href="/training.html" aria-current="page">Training</a>
+        <a href="/labs.html">Protocol Lab</a>
+      </nav>
     </div>
   </header>
 
@@ -281,14 +294,14 @@
         <div class="card-header">
           <h2 class="card-title">Select Topics</h2>
         </div>
-        <p>Choose topics for your training session. The tutor will help you understand each answer.</p>
-        <input type="text" id="tag-search" class="tag-search" placeholder="Search tags..." autocomplete="off">
+        <p>Choose topics for your training session. The assistant explains each answer and finds the source passage.</p>
+        <input type="text" id="tag-search" class="tag-search" placeholder="Search topics..." autocomplete="off">
         <div class="tags-container" id="tags-container"></div>
         <div class="tags-actions">
           <button id="select-all-btn" class="btn btn-sm btn-outline">Select All</button>
           <button id="deselect-all-btn" class="btn btn-sm btn-outline">Deselect All</button>
         </div>
-        <div class="selected-count" id="selected-count">0 tags selected</div>
+        <div class="selected-count" id="selected-count">0 topics selected</div>
         <div class="form-group" style="margin-top: var(--spacing-lg);">
           <label class="form-label" for="question-count">Number of Questions</label>
           <select id="question-count" class="form-select">
@@ -336,7 +349,7 @@
       <!-- Summary (hidden initially) -->
       <div id="summary-area" class="hidden">
         <div class="card summary-card fade-in">
-          <h2>Training Complete! 🎓</h2>
+          <h2>Training Complete! </h2>
           <div class="score-display">
             <div class="score-circle">
               <span class="score-percentage" id="score-percentage">0%</span>
@@ -369,7 +382,7 @@
 
       <div class="chat-messages" id="chat-messages">
         <div class="chat-message assistant">
-          👋 Hi! I'm your MCPA tutor. Answer questions on the left and I'll help you understand the concepts. You can also ask me anything about MCP!
+          👋 Hi! I am your MCPA study assistant. Answer questions on the left and ask me about any of them — I look up the explanation, the cheat sheet and the official spec. I do not track your progress or decide what you study next.
         </div>
       </div>
 
@@ -438,23 +451,30 @@
     // ===== Init: Load Tags =====
     async function init() {
       try {
-        const res = await fetch(`${API}/api/tags`);
+        const res = await fetch(`${API}/api/topics`);
         const data = await res.json();
-        renderTags(data.tags);
+        renderTopics(data.domains);
         setupTagSearch();
       } catch (e) {
-        $tags.innerHTML = '<p style="color:red;">Failed to load tags. Is the server running?</p>';
+        $tags.innerHTML = '<p style="color:red;">Failed to load topics. Is the server running?</p>';
       }
       loadModelStatus();
     }
 
-    function renderTags(tags) {
-      // Sort alphabetically
-      tags.sort((a, b) => a.name.localeCompare(b.name));
-      $tags.innerHTML = tags.map(t => `
-        <div class="tag-item" data-tag="${t.name}">
-          <input type="checkbox" id="tag-${t.name}" value="${t.name}">
-          <label for="tag-${t.name}">${t.name} (${t.count})</label>
+    // The bank's raw tags are not a study menu - most name a single question - so the picker
+    // offers the curated topics from data/topics.json, grouped by exam domain.
+    function renderTopics(domains) {
+      $tags.innerHTML = (domains || []).map(group => `
+        <div class="topic-group">
+          <h4 class="topic-group-title">${group.domain}</h4>
+          <div class="topic-items">
+          ${group.topics.map(t => `
+            <div class="tag-item" data-tag="${t.label.toLowerCase()} ${t.id}" title="${t.blurb || ''}">
+              <input type="checkbox" id="topic-${t.id}" value="${t.id}">
+              <label for="topic-${t.id}">${t.label} (${t.count})</label>
+            </div>
+          `).join('')}
+        </div>
         </div>
       `).join('');
 
@@ -491,7 +511,7 @@
 
     function updateSelectedCount() {
       const count = $tags.querySelectorAll('input:checked').length;
-      $selectedCount.textContent = `${count} tag${count !== 1 ? 's' : ''} selected`;
+      $selectedCount.textContent = `${count} topic${count !== 1 ? 's' : ''} selected`;
       $startBtn.disabled = count === 0;
     }
 
@@ -507,8 +527,8 @@
 
     // ===== Start Quiz =====
     $startBtn.addEventListener('click', async () => {
-      const selectedTags = Array.from($tags.querySelectorAll('input:checked')).map(cb => cb.value);
-      if (selectedTags.length === 0) return;
+      const selectedTopics = Array.from($tags.querySelectorAll('input:checked')).map(cb => cb.value);
+      if (selectedTopics.length === 0) return;
 
       const count = $questionCount.value;
       $startBtn.disabled = true;
@@ -518,7 +538,7 @@
         const res = await fetch(`${API}/api/quiz/start`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tags: selectedTags, count: count === 'all' ? 0 : parseInt(count), mode: 'training' })
+          body: JSON.stringify({ topics: selectedTopics, count: count === 'all' ? 0 : parseInt(count), mode: 'training' })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to start quiz');
@@ -871,7 +891,7 @@
           <h3>Performance by Topic</h3>
           <div class="tag-breakdown-list">
             ${sorted.map(t => {
-              const color = t.pct >= 75 ? '#4CAF50' : t.pct >= 50 ? '#FF9800' : '#F44336';
+              const color = t.pct >= 75 ? 'var(--ink, #1C1917)' : t.pct >= 50 ? 'var(--ink-soft, #4A443E)' : 'var(--seal-red, #C1272D)';
               return `
                 <div class="tag-breakdown-item">
                   <div class="tag-breakdown-header">

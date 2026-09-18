@@ -1,0 +1,396 @@
+/* ============================================
+   Protocol Lab — wire view
+   Layout: 3 panes (labs · transcript · compose/detail)
+   Uses the tokens in style.css; adds nothing global.
+   ============================================ */
+
+body { background: var(--bg-secondary); display: flex; flex-direction: column; min-height: 100vh; }
+
+/* The masthead and its nav now live in style.css (.site-header) - one per site. */
+
+.lab-layout {
+  display: grid;
+  /* The detail pane gets the wide slot: "visibility of details was too poor". */
+  grid-template-columns: 265px 1fr 470px;
+  grid-template-areas: "rail detail transcript";
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.labs-rail { grid-area: rail; }
+.detail-pane { grid-area: detail; }
+.transcript-pane { grid-area: transcript; border-left: 1px solid var(--border-color); }
+
+/* ---------- shared pane chrome ---------- */
+.pane-title {
+  font-size: var(--font-size-small);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  margin: 0 0 var(--spacing-sm);
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+
+.pane-header .pane-title { margin: 0; }
+.pane-actions { display: flex; align-items: center; gap: var(--spacing-sm); }
+
+/* ---------- 1. labs rail ---------- */
+.labs-rail {
+  padding: var(--spacing-md);
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  overflow-y: auto;
+}
+
+.lab-list { list-style: none; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+
+.lab-card {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--bg-secondary);
+  cursor: pointer;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.lab-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.lab-card[aria-current="true"] { border-color: var(--primary-color); box-shadow: var(--shadow-md); background: var(--bg-tertiary); }
+
+.lab-card h3 { font-size: var(--font-size-small); margin: 0 0 4px; }
+.lab-card .lab-meta { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); align-items: center; }
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: var(--radius-round);
+  background: var(--bg-tertiary);
+  color: var(--primary-dark);
+  border: 1px solid var(--border-color);
+}
+
+.badge.era-legacy { background: var(--warn-bg); color: var(--ink-soft); border-color: var(--border-color, #D9D2C4); }
+.badge.era-modern { background: var(--info-bg); color: var(--info-color); border-color: var(--secondary-light); }
+.badge.live { background: var(--bg-secondary, #F2EEE6); color: var(--success-color); border-color: var(--border-color, #D9D2C4); }
+.badge.idle { background: var(--bg-secondary); color: var(--text-secondary); }
+.badge.origin { background: var(--bg-secondary); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.badge.upstream { background: var(--bg-tertiary); color: var(--msg-note); border-color: var(--border-color); }
+/* Deprecated FEATURES (roots, sampling, logging) - not a transport, not an era. */
+.badge.deprecated { background: var(--warn-bg); color: var(--ink-soft); border: 1px dashed var(--hairline); }
+
+.rail-note { font-size: var(--font-size-small); color: var(--text-secondary); margin-top: var(--spacing-md); }
+
+/* ---------- 2. transcript ---------- */
+.transcript-pane { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-secondary); }
+.transcript { list-style: none; overflow-y: auto; padding: var(--spacing-md); display: flex; flex-direction: column; gap: var(--spacing-xs); }
+
+.entry {
+  border-left: 3px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.entry:hover { box-shadow: var(--shadow-md); }
+.entry[aria-current="true"] { box-shadow: var(--shadow-md); border-left-width: 5px; }
+
+.entry.down { border-left-color: var(--msg-in); }   /* client -> server */
+.entry.up { border-left-color: var(--msg-out); }     /* server -> client */
+.entry.stderr { border-left-color: var(--text-secondary); background: var(--bg-secondary); }
+/* System notes are information, not warnings: amber made every session start look like an error. */
+.entry.system { border-left-color: var(--border-color); background: var(--bg-secondary); }
+.entry.system .entry-method { color: var(--text-secondary); font-weight: 600; }
+.entry.raw { border-left-color: var(--error-color); }
+
+.entry-head { display: flex; align-items: baseline; gap: var(--spacing-sm); flex-wrap: wrap; }
+.entry-method { font-family: var(--font-mono); font-size: var(--font-size-code); font-weight: 700; }
+.entry-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+.entry-time { font-size: 11px; color: var(--text-secondary); margin-left: auto; }
+.entry-preview {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.empty-state { padding: var(--spacing-lg); color: var(--text-secondary); font-size: var(--font-size-small); }
+
+/* ---------- 3. compose + detail ---------- */
+.detail-pane {
+  padding: var(--spacing-lg);
+  border-right: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.detail-head .pane-title { margin: 0; }
+
+.compose-row { display: flex; align-items: center; gap: var(--spacing-md); }
+
+.quick-actions { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); }
+
+.btn {
+  font-family: var(--font-primary);
+  font-size: var(--font-size-small);
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn:hover { background: var(--bg-tertiary); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary-color); color: var(--text-light); border-color: var(--primary-dark); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-ghost { background: transparent; }
+
+.field-label { font-size: var(--font-size-small); color: var(--text-secondary); margin-top: var(--spacing-sm); }
+
+.raw-input {
+  width: 100%;
+  padding: var(--spacing-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.detail {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  overflow: auto;
+  min-height: 220px;
+  max-height: 52vh;
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: var(--shadow-sm);
+}
+
+.hint { font-size: var(--font-size-small); color: var(--text-secondary); min-height: 1.4em; }
+.hint.error { color: var(--error-color); }
+.hint.ok { color: var(--success-color); }
+
+/* ---------- responsive: collapse to stacked panes ---------- */
+@media (max-width: 1200px) {
+  .lab-layout {
+    grid-template-columns: 1fr;
+    grid-template-areas: "rail" "detail" "transcript";
+    height: auto;
+  }
+  .labs-rail, .detail-pane, .transcript-pane {
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .transcript-pane { min-height: 60vh; }
+}
+/* ============================================
+   Flow map — grouped by flow, not by method.
+   This is the part the Inspector does not give you.
+   ============================================ */
+
+.flow-map { display: flex; flex-direction: column; gap: var(--spacing-md); }
+
+.flow-group {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  background: var(--bg-secondary);
+}
+
+.flow-group h3 {
+  font-size: var(--font-size-small);
+  margin: 0 0 var(--spacing-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary-dark);
+}
+
+.flow-note { font-size: var(--font-size-small); color: var(--text-secondary); margin: 0 0 var(--spacing-sm); }
+
+.flow-action { padding: var(--spacing-xs) 0; border-top: 1px dashed var(--border-color); }
+.flow-action:first-of-type { border-top: none; padding-top: 0; }
+
+.flow-head { display: flex; align-items: center; gap: var(--spacing-xs); flex-wrap: wrap; }
+.flow-btn { font-family: var(--font-mono); font-size: 12px; }
+.flow-expect { font-size: 11px; color: var(--text-secondary); margin: 3px 0 0; }
+
+/* Primitive badges — the control-model distinction, visible at a glance */
+.badge.prim-tools { background: var(--bg-secondary, #F2EEE6); color: var(--ink, #1C1917); border-color: var(--border-color, #D9D2C4); }
+.badge.prim-resources { background: var(--info-bg); color: var(--info-color); border-color: var(--secondary-light); }
+.badge.prim-prompts { background: var(--warn-bg); color: var(--ink-soft); border-color: var(--hairline); }
+.badge.prim-error { background: #F7E7E5; color: var(--error-color); border-color: #F7E7E5; }
+.badge.prim-notification { background: var(--bg-tertiary); color: var(--msg-note); border-color: var(--border-color); }
+.badge.prim-lifecycle { background: var(--bg-primary); color: var(--text-secondary); }
+
+/* Transcript states: a request is awaiting until a reply with the same id arrives */
+.badge.kind { background: var(--bg-primary); color: var(--text-secondary); }
+.badge.awaiting { background: var(--warn-bg); color: var(--ink-soft); border-color: var(--border-color, #D9D2C4); }
+.badge.answered { background: var(--bg-secondary, #F2EEE6); color: var(--success-color); border-color: var(--border-color, #D9D2C4); }
+.badge.oneway { background: var(--bg-tertiary); color: var(--msg-note); border-color: var(--border-color); }
+.badge.ok { background: var(--bg-secondary, #F2EEE6); color: var(--success-color); }
+.badge.err { background: #F7E7E5; color: var(--error-color); }
+
+.entry.answered { opacity: 0.94; }
+
+/* MRTR helper — appears only when a reply carries resultType: input_required */
+.mtrr-helper {
+  border: 2px solid var(--info-color);
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.mtrr-helper .detail { max-height: 26vh; min-height: 120px; }
+
+/* ============================================
+   Tidy pass (2026-09-15): less chrome, more transcript
+   ============================================ */
+
+.lab-layout { grid-template-columns: 250px minmax(420px, 1fr) minmax(420px, 560px); }
+
+/* Lab cards: three badges max, secondary facts as one quiet line */
+.lab-card { width: 100%; text-align: left; font: inherit; color: inherit; }
+.lab-card h3 { line-height: 1.3; }
+.lab-facts { margin: 4px 0 0; font-size: 11px; color: var(--text-secondary); line-height: 1.35; }
+.lab-card:disabled { cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+.badge.auth { background: var(--warn-bg, #F6EFE3); color: var(--ink-soft, #4A443E); border-color: var(--hairline); }
+.badge.pending { background: var(--bg-secondary); color: var(--text-secondary); border-style: dashed; }
+
+.rail-help { margin-top: var(--spacing-md); font-size: var(--font-size-small); color: var(--text-secondary); }
+.rail-help summary { cursor: pointer; font-weight: 600; color: var(--primary-dark); }
+.rail-help p { margin: var(--spacing-sm) 0 0; }
+
+/* Middle pane: editor right under the message, never collapsed to a sliver */
+.detail-pane > * { flex-shrink: 0; }
+.raw-input { min-height: 9.5em; font-size: 12px; }
+.detail { min-height: 160px; max-height: 40vh; }
+.detail.is-empty { min-height: 0; color: var(--text-secondary); font-family: var(--font-primary); }
+
+/* Flow groups collapse: a long map should not push the group you use off-screen */
+.flow-group { padding: 0; }
+.flow-group > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary-dark);
+}
+.flow-group > summary::-webkit-details-marker { display: none; }
+.flow-group > summary::before { content: "▸ "; display: inline-block; width: 1em; }
+.flow-group[open] > summary::before { content: "▾ "; }
+.flow-group[open] > summary { border-bottom: 1px solid var(--border-color); }
+.flow-group > .flow-note,
+.flow-group > .flow-action { margin-left: var(--spacing-md); margin-right: var(--spacing-md); }
+.flow-group > .flow-note { margin-top: var(--spacing-sm); }
+.flow-group > .flow-action:last-child { padding-bottom: var(--spacing-sm); }
+
+/* OAuth helper: the authorize step needs a real browser tab */
+.oauth-helper {
+  border: 2px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--warn-bg);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  font-size: var(--font-size-small);
+}
+.oauth-helper a { word-break: break-all; }
+
+/* `display: flex` above beats the UA's [hidden] rule, which left both helpers showing as empty
+   boxes. The attribute must win. */
+.mtrr-helper[hidden],
+.oauth-helper[hidden] { display: none; }
+
+/* ============================================
+   Density pass (2026-09-18): the flow map was 1842px of scroll because every button
+   carried three lines of prose. The text is kept, but only while you want it.
+   ============================================ */
+
+/* One line by default; hover or keyboard focus reveals the rest. */
+.flow-expect {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: help;
+}
+.flow-action:hover .flow-expect,
+.flow-action:focus-within .flow-expect { white-space: normal; overflow: visible; }
+
+.flow-action { padding: 2px 0; }
+.flow-head { gap: 6px; }
+
+/* Closed groups tile; the open one takes the full width. */
+.flow-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--spacing-sm);
+  align-items: start;
+}
+.flow-group[open] { grid-column: 1 / -1; }
+.flow-group > summary { padding: 6px var(--spacing-sm); }
+
+/* The hand-written message box folds away: most work is done with the flow buttons. */
+.compose-box { border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-secondary); }
+.compose-box > summary {
+  cursor: pointer;
+  padding: 6px var(--spacing-sm);
+  font-size: var(--font-size-small);
+  color: var(--text-secondary);
+}
+.compose-box[open] > summary { border-bottom: 1px solid var(--border-color); }
+.compose-box .raw-input { border: none; border-radius: 0; background: transparent; }
+.compose-row { gap: var(--spacing-sm); flex-wrap: wrap; }
+.compose-row .hint { flex: 1; min-width: 180px; }
+
+/* Lab cards: one quiet line, the full text in the tooltip. */
+.lab-card { padding: 6px var(--spacing-md); }
+.lab-facts { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Server logs toggle: stderr lines are useful context but noisy next to the protocol */
+.log-toggle { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-secondary); cursor: pointer; }
+.transcript.hide-stderr .entry.stderr { display: none; }
+.entry.http { border-left-color: var(--ink-soft); }
+.entry.http .entry-method { color: var(--ink-soft, #4A443E); }

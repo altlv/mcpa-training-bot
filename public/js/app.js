@@ -111,30 +111,37 @@ const App = {
    */
   async loadTags() {
     try {
-      this.showLoading('Loading tags...');
-      const data = await API.getTags();
-      this.renderTags(data.tags);
+      this.showLoading('Loading topics...');
+      const data = await API.getTopics();
+      this.renderTags(data.domains);
     this.setupTagSearch();
       this.hideLoading();
     } catch (error) {
-      this.showError('Failed to load tags. Please refresh the page.');
+      this.showError('Failed to load topics. Please refresh the page.');
       this.hideLoading();
     }
   },
-  
+
   /**
-   * Render tags in the container
-   * @param {object[]} tags - Array of tag objects
+   * Render the study topics, grouped under their exam domain.
+   * The bank's raw tags are not a study menu - most of them name a single question - so the
+   * picker offers the curated topics from data/topics.json instead.
+   * @param {object[]} domains - [{ domain, topics: [{id,label,blurb,count}] }]
    */
-  renderTags(tags) {
-    // Sort tags alphabetically
-    tags = [...tags].sort((a, b) => a.name.localeCompare(b.name));
+  renderTags(domains) {
     if (!this.elements.tagsContainer) return;
-    
-    this.elements.tagsContainer.innerHTML = tags.map(tag => `
-      <div class="tag-item" data-tag="${tag.name}">
-        <input type="checkbox" id="tag-${tag.name}" value="${tag.name}">
-        <label for="tag-${tag.name}">${tag.name} (${tag.count})</label>
+
+    this.elements.tagsContainer.innerHTML = (domains || []).map(group => `
+      <div class="topic-group">
+        <h4 class="topic-group-title">${group.domain}</h4>
+        <div class="topic-items">
+        ${group.topics.map(topic => `
+          <div class="tag-item" data-tag="${topic.label.toLowerCase()} ${topic.id}" title="${topic.blurb || ''}">
+            <input type="checkbox" id="topic-${topic.id}" value="${topic.id}">
+            <label for="topic-${topic.id}">${topic.label} (${topic.count})</label>
+          </div>
+        `).join('')}
+      </div>
       </div>
     `).join('');
     
@@ -206,7 +213,7 @@ const App = {
   updateSelectedCount() {
     const count = this.getSelectedTags().length;
     if (this.elements.selectedCount) {
-      this.elements.selectedCount.textContent = `${count} tag${count !== 1 ? 's' : ''} selected`;
+      this.elements.selectedCount.textContent = `${count} topic${count !== 1 ? 's' : ''} selected`;
     }
   },
   
@@ -228,7 +235,7 @@ const App = {
   async startQuiz() {
     const tags = this.getSelectedTags();
     if (tags.length === 0) {
-      this.showError('Please select at least one tag');
+      this.showError('Please select at least one topic');
       return;
     }
     

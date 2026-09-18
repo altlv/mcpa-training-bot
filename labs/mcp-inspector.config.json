@@ -1,0 +1,40 @@
+{
+  "_comment": "Read-only Inspector session file. Run from the REPO ROOT:",
+  "_command": "npx @modelcontextprotocol/inspector --config labs/mcp-inspector.config.json",
+  "_note": "stdio entries are spawned per connect; http entries need that lab already running (npm run labs:check tells you).",
+  "mcpServers": {
+    "mcpa-shipped-legacy-stdio": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["src/mcp/server.js"],
+      "protocolEra": "legacy"
+    },
+    "weather-modern-stdio": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["labs/weather-modern/build/index.js"],
+      "protocolEra": "legacy"
+    },
+    "weather-modern-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:3001/mcp",
+      "protocolEra": "modern"
+    },
+    "oauth-local-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:3003/mcp",
+      "protocolEra": "modern"
+    },
+    "open-meteo-remote-http": {
+      "type": "http",
+      "url": "https://open-meteo.caseyjhand.com/mcp",
+      "protocolEra": "modern"
+    },
+
+    "gmail-draft-http": {
+      "type": "http",
+      "url": "http://127.0.0.1:3002/mcp",
+      "protocolEra": "modern"
+    }
+  }
+}

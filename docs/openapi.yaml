@@ -54,13 +54,60 @@ paths:
                 questions: 250
                 tags: 208
 
+  /api/topics:
+    get:
+      tags: [Tags]
+      summary: Get the study topics, grouped by exam domain
+      description: |
+        The curated study menu: a small set of topics, each grouping many of the bank's
+        fine-grained tags, under the five exam domains. This is what the quiz pickers offer,
+        and what `POST /api/quiz/start` takes as `topics`.
+
+        `/api/tags` still serves the raw vocabulary underneath — it powers search and
+        "related questions", and is far too granular to choose from.
+      operationId: getTopics
+      responses:
+        '200':
+          description: Topics grouped by domain
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  domains:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        domain: { type: string }
+                        topics:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id: { type: string }
+                              label: { type: string }
+                              blurb: { type: string }
+                              count: { type: integer }
+                  totalQuestions: { type: integer }
+              example:
+                domains:
+                  - domain: Security & Governance
+                    topics:
+                      - id: oauth-and-tokens
+                        label: OAuth 2.1, scopes and tokens
+                        blurb: Authorization discovery, PKCE, audience, scope gating and token handling.
+                        count: 19
+                totalQuestions: 200
+
   /api/tags:
     get:
       tags: [Tags]
-      summary: Get all tags
+      summary: Get all tags (the raw vocabulary behind the topics)
       description: |
-        Returns all available tags with question counts.
-        Use these tags to filter questions when starting a quiz.
+        Returns every tag in the question bank with its question count. Most tags name a
+        single question: this is the search vocabulary, **not** the study menu — for that,
+        use `/api/topics`.
       operationId: getTags
       responses:
         '200':

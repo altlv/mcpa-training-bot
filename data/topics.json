@@ -1,0 +1,131 @@
+{
+  "_comment": [
+    "Study topics: a curated layer OVER the question tags, not a replacement for them.",
+    "The bank carries fine-grained tags because BM25 search and get_similar_questions need that",
+    "precision. A learner picking what to study does not: most tags name a single question.",
+    "Every tag in data/questions/ must appear in exactly one topic - test/data-integrity.test.js",
+    "fails otherwise, so a new tag has to be classified rather than silently vanish from the picker.",
+    "Domain names must match the domains used by the question bank."
+  ],
+  "topics": [
+    {
+      "id": "mcp-foundations",
+      "label": "What MCP is and why",
+      "domain": "MCP Fundamentals",
+      "blurb": "The problem MCP solves, its design principles, scope and non-goals.",
+      "tags": ["mcp", "mcp-basics", "spec", "protocol", "standardization", "integration-problem", "lsp", "design", "design-principles", "non-goals", "purpose", "normative", "optionality", "portability", "composability", "inference", "usage", "modes", "context", "cardinality", "ranges", "limits", "scope", "architecture", "layers", "initiative", "steering", "adoption"]
+    },
+    {
+      "id": "participants-control-model",
+      "label": "Participants and the control model",
+      "domain": "MCP Fundamentals",
+      "blurb": "Host, client and server; who controls tools, resources and prompts; whose duty is whose.",
+      "tags": ["primitives", "control-model", "participants", "roles", "host", "clients", "responsibilities", "client-duties", "client-practices", "client-best-practices", "server-duties", "server-features", "server-design", "ownership", "groups", "human-in-the-loop", "human-oversight"]
+    },
+    {
+      "id": "json-rpc",
+      "label": "JSON-RPC message shapes",
+      "domain": "Architecture & Components",
+      "blurb": "Requests, responses, notifications, ids, params, _meta and the envelope.",
+      "tags": ["json-rpc", "ids", "identifiers", "params", "methods", "batching", "notifications", "response-shape", "resultType", "envelope", "meta", "ordering", "schema", "collisions", "namespaces", "headers", "x-mcp-header", "utilities"]
+    },
+    {
+      "id": "transports",
+      "label": "Transports: stdio and Streamable HTTP",
+      "domain": "Architecture & Components",
+      "blurb": "Which transport fits, what each one guarantees, and how a server is deployed.",
+      "tags": ["transports", "transport", "stdio", "streamable-http", "http-sse", "resumability", "routing", "url-mode", "local-servers", "deployment", "config", "statelessness", "state", "states"]
+    },
+    {
+      "id": "lifecycle-and-eras",
+      "label": "Lifecycle, capabilities and protocol eras",
+      "domain": "Architecture & Components",
+      "blurb": "Initialize vs the modern era, capability negotiation, versioning and deprecation.",
+      "tags": ["lifecycle", "negotiation", "capabilities", "protocol-version", "versioning", "era", "eras", "dual-era", "protocol-era", "2026-07-28", "changes-2026", "discover", "deprecated", "deprecation", "deprecations", "deprecated-vs-removed", "removals"]
+    },
+    {
+      "id": "tools",
+      "label": "Tools: definition, discovery and results",
+      "domain": "Interactions & Execution",
+      "blurb": "What belongs in a tool definition, how a model picks one, and what a call returns.",
+      "tags": ["tools", "tool-names", "tool-discovery", "tool-selection", "tool-results", "definitions", "descriptions", "annotations", "arguments", "validation", "output-schema", "results", "execution", "actions", "code-mode"]
+    },
+    {
+      "id": "resources-and-prompts",
+      "label": "Resources and prompts",
+      "domain": "Interactions & Execution",
+      "blurb": "Application-controlled data and user-picked templates, plus lists, caching and subscriptions.",
+      "tags": ["resources", "prompts", "roots", "sampling", "subscriptions", "list-changed", "list-stability", "caching", "prompt-cache", "artifacts", "input", "ui"]
+    },
+    {
+      "id": "elicitation-and-mrtr",
+      "label": "Elicitation, tasks and multi-round trips",
+      "domain": "Interactions & Execution",
+      "blurb": "When a server has to ask, how the answer gets back, and long-running work.",
+      "tags": ["elicitation", "mrtr", "requestState", "state-handles", "tasks", "long-running", "polling", "progress", "cancellation", "cancel", "retry", "seeding", "statuses"]
+    },
+    {
+      "id": "errors-and-failures",
+      "label": "Errors and failure modes",
+      "domain": "Interactions & Execution",
+      "blurb": "isError vs a protocol error, status codes, and locating the fault.",
+      "tags": ["errors", "error-codes", "isError", "-32022", "http-status", "status-codes", "exit-codes", "robustness", "fault-localization", "diagnosis", "troubleshooting"]
+    },
+    {
+      "id": "debugging",
+      "label": "Debugging and the Inspector",
+      "domain": "Interactions & Execution",
+      "blurb": "Reading the wire, the Inspector, logging and stdout discipline.",
+      "tags": ["debugging", "inspector", "logging", "logs", "ci"]
+    },
+    {
+      "id": "oauth-and-tokens",
+      "label": "OAuth 2.1, scopes and tokens",
+      "domain": "Security & Governance",
+      "blurb": "Authorization discovery, PKCE, audience, scope gating and token handling.",
+      "tags": ["oauth", "authorization", "tokens", "token-transport", "token-passthrough", "pkce", "scopes", "audience", "resource-parameter", "iss", "prm", "dcr", "cimd", "registration", "expiry", "step-up", "401", "discovery"]
+    },
+    {
+      "id": "consent-and-trust",
+      "label": "Consent, trust boundaries and least privilege",
+      "domain": "Security & Governance",
+      "blurb": "The security principles the spec states, and where a boundary is drawn.",
+      "tags": ["consent", "trust", "trust-boundaries", "isolation", "least-privilege", "data-privacy", "security-principles", "security", "enforcement", "dangerous-flags", "opt-in"]
+    },
+    {
+      "id": "attacks",
+      "label": "Attack patterns and mitigations",
+      "domain": "Security & Governance",
+      "blurb": "Confused deputy, injection, rebinding, SSRF and the rest of the threat model.",
+      "tags": ["confused-deputy", "prompt-injection", "dns-rebinding", "ssrf", "xss", "path-traversal", "threat-model", "origin", "url-validation", "mix-up"]
+    },
+    {
+      "id": "governance",
+      "label": "Project governance and disclosure",
+      "domain": "Security & Governance",
+      "blurb": "SEPs, maintainers, the AAIF, licensing and how a vulnerability is reported.",
+      "tags": ["governance", "aaif", "membership", "process", "licensing", "projects", "publishing", "vulnerability-reporting", "reporting", "security-policy", "neutrality", "history", "changelog"]
+    },
+    {
+      "id": "registry-and-packaging",
+      "label": "Registry and packaging",
+      "domain": "Use Cases & Ecosystem",
+      "blurb": "Publishing and finding servers: the registry, MCPB bundles, OCI and other channels.",
+      "tags": ["registry", "mcpb", "oci", "cargo", "catalog-config", "agents-md"]
+    },
+    {
+      "id": "extensions-and-apps",
+      "label": "Extensions, MCP Apps and Skills",
+      "domain": "Use Cases & Ecosystem",
+      "blurb": "Opt-in capabilities beyond the core protocol, and what they are for.",
+      "tags": ["extensions", "mcp-apps"]
+    },
+    {
+      "id": "real-world-use",
+      "label": "Real-world use and enterprise rollout",
+      "domain": "Use Cases & Ecosystem",
+      "blurb": "Where MCP fits in practice: gateways, multi-tenancy, and the ecosystem around it.",
+      "tags": ["ecosystem", "use-cases", "enterprise", "agentgateway"]
+    }
+  ]
+}

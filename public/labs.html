@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protocol Lab — MCP wire view</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/labs.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="/" aria-label="MCPA Training Bot, home">
+        <svg class="brand-mark" viewBox="0 0 195 195" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M25 97.8528L92.8823 29.9706C102.255 20.598 117.451 20.598 126.823 29.9706V29.9706C136.196 39.3431 136.196 54.5391 126.823 63.9117L75.5581 115.177" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+          <path d="M76.2653 114.47L126.823 63.9117C136.196 54.5391 151.392 54.5391 160.765 63.9117L161.118 64.2652C170.491 73.6378 170.491 88.8338 161.118 98.2063L99.7248 159.6C96.6006 162.724 96.6006 167.789 99.7248 170.913L112.331 183.52" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+          <path d="M109.853 46.9411L59.6482 97.1457C50.2757 106.518 50.2757 121.714 59.6482 131.087V131.087C69.0208 140.459 84.2168 140.459 93.5894 131.087L143.794 80.8822" stroke="currentColor" stroke-width="12" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">MCPA Training Bot</span>
+          <span class="brand-page">MCP messages on the wire — both eras, failures included</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="/">Quiz</a>
+        <a href="/exam.html">Practice exam</a>
+        <a href="/training.html">Training</a>
+        <a href="/labs.html" aria-current="page">Protocol Lab</a>
+        <button id="btn-inspector" class="nav-inspector" type="button"
+          title="Start the MCP Inspector with this repo's lab config and open it in a new tab">MCP Inspector</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Visual order: labs rail | message + compose + flows | transcript.
+       DOM order matches, so keyboard tab order follows the eye. -->
+  <main class="lab-layout">
+
+    <!-- 1. labs rail -->
+    <aside class="labs-rail" aria-label="Labs">
+      <h2 class="pane-title">Labs</h2>
+      <ul id="lab-list" class="lab-list"></ul>
+
+      <details class="rail-help">
+        <summary>How to read the cards</summary>
+        <p><strong>Transport is not locality.</strong> <code>stdio</code> is a process spawned here;
+          <code>http</code> is an endpoint — localhost or remote.</p>
+        <p><strong>Era</strong> is what the server serves: <code>initialize</code> (2025 handshake) or
+          <code>2026-07-28</code> (per-request <code>_meta</code>, no handshake).</p>
+        <p><strong>"calls …"</strong> is the server's own outbound call, never the client's.
+          <strong>Deprecated</strong> marks retiring features (logging, roots, sampling — SEP-2577).</p>
+        <p><strong>OAuth</strong> labs refuse calls without a token: walk the OAuth flow group first.</p>
+      </details>
+    </aside>
+
+    <!-- 2. message + compose + flows -->
+    <section class="detail-pane" aria-label="Selected message, compose and flows">
+      <div class="detail-head">
+        <h2 class="pane-title" id="detail-title">Selected message — read-only</h2>
+        <div class="pane-actions">
+          <button id="btn-edit-send" class="btn" type="button" disabled>Edit &amp; send</button>
+          <button id="btn-copy" class="btn btn-ghost" type="button">Copy</button>
+        </div>
+      </div>
+      <pre id="detail" class="detail mono is-empty">Click a message in the transcript to see it in full.</pre>
+
+      <div id="mtrr-helper" class="mtrr-helper" hidden></div>
+      <div id="oauth-helper" class="oauth-helper" hidden></div>
+
+      <details id="compose-box" class="compose-box">
+        <summary>Write a message by hand — or edit what a flow button filled in</summary>
+        <textarea id="raw-message" class="raw-input mono" spellcheck="false" rows="7"
+          placeholder='{"jsonrpc":"2.0","id":1,"method":"tools/list"}'></textarea>
+      </details>
+      <!-- Send stays outside the fold: hiding it made it look broken. -->
+      <div class="compose-row">
+        <button id="btn-send" class="btn btn-primary" type="button" disabled>Send message</button>
+        <span class="hint" id="compose-hint">Pick a lab on the left to start a session.</span>
+      </div>
+
+      <h2 class="pane-title">Flows — pick one and see what comes back</h2>
+      <div id="flow-map" class="flow-map"></div>
+    </section>
+
+    <!-- 3. transcript -->
+    <section class="transcript-pane" aria-label="Transcript">
+      <header class="pane-header">
+        <h2 class="pane-title" id="session-title">No session</h2>
+        <div class="pane-actions">
+          <label class="log-toggle" title="Show the lab servers' own request logs (stderr)">
+            <input type="checkbox" id="toggle-stderr" checked> server logs
+          </label>
+          <span class="badge" id="session-state">idle</span>
+          <button id="btn-clear" class="btn btn-ghost" type="button">Clear</button>
+        </div>
+      </header>
+      <ol id="transcript" class="transcript" aria-live="polite"></ol>
+      <p class="empty-state" id="transcript-empty">Start a lab and send a message — every line sent and received lands here.</p>
+    </section>
+  </main>
+
+  <script src="js/labs.js"></script>
+</body>
+</html>

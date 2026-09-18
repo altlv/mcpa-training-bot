@@ -253,7 +253,7 @@ Remote server --> Many Clients | Local stdio server --> typically 1 client
 | `-32700` | Parse error | Invalid JSON |
 | `-32600` | Invalid request | Not valid JSON-RPC |
 | `-32601` | Method not found | Unknown method |
-| `-32602` | Invalid params | Wrong parameters / missing `_meta` fields / **resource not found (moved from -32002!)** |
+| `-32602` | Invalid params | A malformed protocol request — wrong parameters, missing `_meta` fields, **resource not found (moved from -32002!)**. NOT tool-argument validation: that is an execution error (`isError: true`, SEP-1303) |
 | `-32603` | Internal error | Server bug |
 
 ### MCP-specific Error Codes (NEW — MEMORIZE!)
@@ -265,7 +265,7 @@ Remote server --> Many Clients | Local stdio server --> typically 1 client
 | `-32000..-32019` | Legacy / implementation-defined | Grandfathered SDK errors — **no NEW codes here**; receivers MUST NOT assume any meaning (except -32002) | — |
 | `-32020..-32099` | **Reserved for MCP spec** | Only spec-defined codes may be emitted | — |
 
-> **[FIXED]** The old row "`-32001` InvalidProtocolVersion" was wrong — that error does not exist. These three are the **only** MCP-defined codes. Version field *missing* → -32602 (malformed request); version *unsupported* → -32022. The drafts used -32001/-32003/-32004; the 2026-07-28 changelog renumbered them to -32020/-32021/-32022.
+> **[FIXED]** The old row "`-32001` InvalidProtocolVersion" was wrong — that error does not exist. These three are the **only** MCP-defined codes. Version field *missing* → -32602 (malformed request); version *unsupported* → -32022. Both are **modern-era** answers — legacy `initialize` instead negotiates (see *Version negotiation on `initialize`*). The drafts used -32001/-32003/-32004; the 2026-07-28 changelog renumbered them to -32020/-32021/-32022.
 
 - `-32002` (old resource-not-found) & `-32042` (old URL-elicitation): modern servers **MUST NOT emit**, but clients **SHOULD still accept** `-32002` from legacy servers
 - New app-specific codes → allocate **outside** the JSON-RPC reserved range (`-32768..-32000`)
@@ -297,7 +297,8 @@ Remote server --> Many Clients | Local stdio server --> typically 1 client
 **Key:** Tools are FUNCTIONS the AI can call
 - Name unique **per server** (cross-server collisions = host's problem)
 - Execution failure (API error, bad date, business rule) → `isError: true` in the RESULT (not a protocol error!) — clients SHOULD pass it to the model so it can self-correct
-- **Unknown tool / request that fails the CallToolRequest schema → JSON-RPC error -32602** **[ADDED]**
+- **Unknown tool → JSON-RPC error -32602** **[ADDED]** — the model cannot fix a tool that does not exist, so that protocol error is the client's to handle
+- **Tool arguments failing validation → `isError: true` in the RESULT** *(corrected 2026-09-15)* — feedback the model can act on must reach the model: [SEP-1303](https://modelcontextprotocol.io/seps/1303-input-validation-errors-as-tool-execution-errors) moved input validation out of protocol errors into tool execution errors. A server MAY still reject with -32602 — clients MUST handle both branches
 - `tools/list` MUST NOT vary per connection; MAY vary by the caller's authorization (scopes) **[ADDED]**
 - Tool annotations are **untrusted** unless the server is trusted · `outputSchema` given → server MUST return conforming `structuredContent` **[ADDED]**
 - Stateful tools: no protocol session → return an explicit **handle** (e.g. `basket_id`) and take it as an argument; a handle is a name, not a credential **[ADDED]**
@@ -569,6 +570,42 @@ Publishing all scopes in `scopes_supported` · wildcard scopes (`*`, `all`) · b
 | **Dual-era** | Both | Server routes per request (header presence) |
 > Negotiation DETECTS mismatch — it does NOT bridge eras!
 
+### Version negotiation on `initialize` (legacy) — NOT an error [ADDED]
+
+The single most counter-intuitive lifecycle rule: in the **legacy** era an unsupported
+`protocolVersion` is **answered, never refused**.
+
+| Client sends in `initialize` | Server MUST answer | Shape |
+|---|---|---|
+| a version the server supports | **the same version, echoed back** | `result` (200) |
+| a version it does not support | **another version it supports** (SHOULD be its latest) | `result` (200) |
+| `protocolVersion` missing or wrong type | `-32602` Invalid params | `error` |
+
+- A **malformed date is just an unknown version** — there is no "bad version format" error.
+  `"2025-6-18"` (missing the zero) takes the *same* path as `"2024-01-01"`: the server
+  counter-offers. It never repairs or echoes the string you sent.
+- **The negotiated version is the SERVER's answer**, not your request. Everything after the
+  handshake uses it — over HTTP, that is what `MCP-Protocol-Version` must carry, and sending
+  the rejected one again is a **400**.
+- **Walking away is the CLIENT's job.** If the client cannot speak what came back it SHOULD
+  **disconnect**. The server does not police this, so a scenario where "the server refuses the
+  connection" is wrong.
+- **Capabilities are not mirrored.** The server advertises its own; declaring
+  `elicitation` in your `initialize` does not make it appear in the reply. Two independent
+  declarations, not an intersection.
+
+**Same typo, two eras, opposite outcomes — the pair exam questions are built from:**
+
+| Era | `protocolVersion: "2025-6-18"` |
+|---|---|
+| Legacy (`initialize`) | **200 + `InitializeResult`** carrying the server's own latest version |
+| Modern (2026-07-28) | **400 + `-32022`** UnsupportedProtocolVersion, `data.supported` / `data.requested` |
+
+> Verified on the wire 2026-09-18 against this repo's own labs (`/labs.html`): the shipped
+> legacy stdio server echoed `2025-06-18`, `2025-03-26` and `2025-11-25` unchanged, answered
+> both `2025-6-18` and `2024-01-01` with `2025-11-25`, and the strict modern HTTP lab answered
+> the same string with `400 -32022`.
+
 ### Feature lifecycle (SEP-2596)
 - States: **Active → Deprecated → Removed**
 - Minimum **12-month** deprecation window; removal needs its own proposal
@@ -825,3 +862,12 @@ Checked against: modelcontextprotocol.io/specification/2026-07-28 (basic, archit
 
 **Confirmed correct and unchanged:** domain weights, MRTR rules, -32602 for resource not found, x-mcp-header rules, Base64 sentinel, Tasks methods/states, Inspector flags/ports/exit codes, Registry ownership markers, governance roles, 12-month deprecation floor, confused-deputy `state` rule, SSRF ranges, scope-design mistakes, security-policy scope.
 **Could not verify (course-only, kept as-is):** SDK/Node minimum versions, the mcp-server-dev plugin details, the Security Interest Group delegation list.
+
+## Revision log (2026-09-15)
+
+Checked against: [SEP-1303](https://modelcontextprotocol.io/seps/1303-input-validation-errors-as-tool-execution-errors) (vendored at `docs/reference/mcp-spec/seps/sep-1303-input-validation-errors.md`) and observed behaviour in `labs/weather-modern` (`src/tests/wire.test.ts`, `src/tests/http.test.ts`), which assert both branches.
+
+| # | What changed |
+|---|--------------|
+| 1 | **Tools - split the protocol-error bullet.** Unknown tool -> `-32602` (the client's to handle). Tool-argument validation -> `isError: true` in the RESULT (SEP-1303), so the model sees the message and self-corrects. The two branches go to different parties: protocol errors are caught by the client application, execution errors are forwarded to the model |
+| 2 | **JSON-RPC table - clarified `-32602`.** "Wrong parameters" means a malformed protocol request (missing `_meta`), **not** tool-argument validation |

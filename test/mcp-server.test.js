@@ -20,6 +20,8 @@ function createMcpClient() {
     let currentId = 0;
     const pending = new Map();
     let stderrOutput = '';
+    const serverRequests = [];
+    const requestWaiters = [];
     
     server.stdout.on('data', (data) => {
       buffer += data.toString();
@@ -30,6 +32,12 @@ function createMcpClient() {
         if (!line.trim()) continue;
         try {
           const msg = JSON.parse(line);
+          // A server-initiated request (legacy elicitation) carries BOTH a method and an id.
+          if (msg.method && msg.id !== undefined) {
+            serverRequests.push(msg);
+            for (const waiter of requestWaiters.splice(0)) waiter(msg);
+            continue;
+          }
           if (msg.id && pending.has(msg.id)) {
             pending.get(msg.id)(msg);
             pending.delete(msg.id);
@@ -57,11 +65,25 @@ function createMcpClient() {
       });
     }
     
+    /** Wait for a request the SERVER sent us. */
+    function waitForRequest(method, timeoutMs = 5000) {
+      const already = serverRequests.find(m => m.method === method);
+      if (already) return Promise.resolve(already);
+      return new Promise((res, rej) => {
+        const timer = setTimeout(() => rej(new Error('no server request: ' + method)), timeoutMs);
+        requestWaiters.push(msg => { if (msg.method === method) { clearTimeout(timer); res(msg); } });
+      });
+    }
+
+    function respond(id, result) {
+      server.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n');
+    }
+
     function close() {
       server.kill();
     }
     
-    resolve({ send, close, getStderr: () => stderrOutput });
+    resolve({ send, close, waitForRequest, respond, getStderr: () => stderrOutput });
   });
 }
 
@@ -96,16 +118,71 @@ describe('MCP Server', () => {
     it('should list exactly 8 tools with correct names', async () => {
       const res = await client.send('tools/list');
       const tools = res.result?.tools || [];
-      assert.strictEqual(tools.length, 8, `Expected 8 tools, got ${tools.length}`);
+      assert.strictEqual(tools.length, 9, `Expected 9 tools, got ${tools.length}`);
       
       const expectedTools = [
         'search_concepts', 'explain_topic', 'get_questions_by_tag',
         'get_cheat_sheet_section', 'search_knowledge', 'rebuild_index',
-        'get_weak_areas', 'get_similar_questions'
+        'get_weak_areas', 'get_similar_questions', 'quiz_me'
       ];
       const names = tools.map(t => t.name);
       for (const name of expectedTools) {
         assert.ok(names.includes(name), `Missing tool: ${name}`);
+      }
+    });
+
+    it('every tool should carry the fields a client displays (title, description, annotations)', async () => {
+      const res = await client.send('tools/list');
+      for (const tool of res.result?.tools || []) {
+        assert.ok(tool.title, `Tool ${tool.name} has no title`);
+        assert.ok(tool.description, `Tool ${tool.name} has no description`);
+        assert.ok(tool.annotations, `Tool ${tool.name} declares no annotations`);
+        assert.strictEqual(typeof tool.annotations.readOnlyHint, 'boolean', `Tool ${tool.name} has no readOnlyHint`);
+      }
+    });
+
+    it('quiz_me should refuse when the client never declared elicitation', async () => {
+      // The shared client initialized with capabilities: {} - so the server may not ask it anything.
+      const res = await client.send('tools/call', { name: 'quiz_me', arguments: {} });
+      assert.ok(res.result?.isError, 'expected an execution error, not a protocol error');
+      assert.match(res.result.content[0].text, /cannot ask which topic/i);
+    });
+
+    it('quiz_me should ask which topic, then return a question from it (legacy elicitation)', async () => {
+      const peer = await createMcpClient();
+      try {
+        await peer.send('initialize', {
+          protocolVersion: '2024-11-05',
+          capabilities: { elicitation: {} },
+          clientInfo: { name: 'test', version: '1.0.0' }
+        });
+
+        // The call stays open while the server asks us - that is the legacy shape.
+        const call = peer.send('tools/call', { name: 'quiz_me', arguments: {} });
+        const asked = await peer.waitForRequest('elicitation/create');
+        const choices = asked.params?.requestedSchema?.properties?.tag?.enum;
+        assert.ok(Array.isArray(choices) && choices.length > 0, 'the question must offer this bank\'s tags');
+
+        peer.respond(asked.id, { action: 'accept', content: { tag: choices[0] } });
+        const res = await call;
+        assert.strictEqual(res.result?.isError, undefined);
+        assert.ok(res.result.content[0].text.includes(choices[0]), 'the question should come from the chosen tag');
+      } finally {
+        peer.close();
+      }
+    });
+
+    it('resources and prompts should carry titles too', async () => {
+      const resources = (await client.send('resources/list')).result?.resources || [];
+      assert.ok(resources.length > 0, 'Expected resources');
+      for (const resource of resources) {
+        assert.ok(resource.title, `Resource ${resource.uri} has no title`);
+        assert.ok(resource.mimeType, `Resource ${resource.uri} has no mimeType`);
+      }
+      const prompts = (await client.send('prompts/list')).result?.prompts || [];
+      assert.ok(prompts.length > 0, 'Expected prompts');
+      for (const prompt of prompts) {
+        assert.ok(prompt.title, `Prompt ${prompt.name} has no title`);
       }
     });
 

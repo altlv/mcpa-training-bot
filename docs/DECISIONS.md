@@ -1,3 +1,5 @@
+> **HISTORICAL — decisions as of Aug 22 2026**, including the counts quoted at the time. The current design lives in `ARCHITECTURE.md`; decisions made since (the protocol labs, era separation, mutation testing) are recorded in `PLAN.md` and `labs/README.md`.
+
 # Decision Log
 
 Technical decisions and their rationale.
@@ -131,6 +133,3 @@ Technical decisions and their rationale.
 4. **Tested** — 73 tests prove correctness
 5. **Documented** — Every choice explained
 
----
-
-*Last updated: 2026-08-22*

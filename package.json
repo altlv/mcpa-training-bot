@@ -18,7 +18,11 @@
     "test:all": "node --test test/*.test.js && npx playwright test",
     "start": "node src/server.js",
     "build:specs": "node scripts/build-spec-index.js",
-    "rebuild:index": "node scripts/build-spec-index.js && node -e \"const {SearchIndex}=require('./src/services/searchIndex');new SearchIndex('.').build().save();console.log('Search index rebuilt');\""
+    "rebuild:index": "node scripts/build-spec-index.js && node -e \"const {SearchIndex}=require('./src/services/searchIndex');new SearchIndex('.').build().save();console.log('Search index rebuilt');\"",
+    "labs:check": "node labs/scripts/check-labs.mjs",
+    "test:labs-routes": "node --test test/labs-routes.test.js",
+    "test:docs": "node --test test/docs.test.js",
+    "mutate:app": "node scripts/mutate-app.mjs"
   },
   "repository": {
     "type": "git",

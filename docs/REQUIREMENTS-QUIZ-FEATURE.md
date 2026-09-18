@@ -1,3 +1,5 @@
+> **HISTORICAL — the original requirements, Aug 13 2026.** Parts were deliberately reversed (one question per page, not three). What shipped is `README.md`; what is planned is `PLAN.md`.
+
 # Quiz Feature Requirements
 **Version:** 1.0
 **Date:** Aug 13, 2026

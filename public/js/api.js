@@ -51,6 +51,15 @@ const API = {
   async getTags() {
     return this.request('/api/tags');
   },
+
+  /**
+   * Get the curated study topics, grouped by exam domain.
+   * This is the study menu; /api/tags is the raw search vocabulary behind it.
+   * @returns {Promise<object>} { domains: [{ domain, topics: [{id,label,blurb,count}] }] }
+   */
+  async getTopics() {
+    return this.request('/api/topics');
+  },
   
   /**
    * Start a quiz session
@@ -58,10 +67,10 @@ const API = {
    * @param {number} count - Number of questions
    * @returns {Promise<object>} Quiz session data
    */
-  async startQuiz(tags, count = 'all') {
+  async startQuiz(topics, count = 'all') {
     return this.request('/api/quiz/start', {
       method: 'POST',
-      body: JSON.stringify({ tags, count }),
+      body: JSON.stringify({ topics, count }),
     });
   },
   

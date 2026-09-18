@@ -16,6 +16,9 @@ async function mockSingleSelectQuiz(page) {
   await page.route('**/api/tags', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTags) })
   );
+  await page.route('**/api/topics', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTopics) })
+  );
   await page.route('**/api/quiz/start', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockQuizSingleFirst) })
   );
@@ -31,6 +34,9 @@ async function mockSingleSelectQuiz(page) {
 async function mockMultiSelectQuiz(page) {
   await page.route('**/api/tags', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTags) })
+  );
+  await page.route('**/api/topics', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTopics) })
   );
   await page.route('**/api/quiz/start', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockQuizMultiFirst) })
@@ -450,6 +456,9 @@ test.describe('Training Mode — Error Handling', () => {
     await page.route('**/api/tags', (route) =>
       route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Server error' }) })
     );
+    await page.route('**/api/topics', (route) =>
+      route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Server error' }) })
+    );
 
     await page.goto('/training.html');
     // Wait for the page to finish loading — tags won't appear but no crash
@@ -462,6 +471,9 @@ test.describe('Training Mode — Error Handling', () => {
   test('shows error when quiz start API returns 500', async ({ page }) => {
     await page.route('**/api/tags', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTags) })
+    );
+    await page.route('**/api/topics', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTopics) })
     );
     await page.route('**/api/quiz/start', (route) =>
       route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Internal error' }) })

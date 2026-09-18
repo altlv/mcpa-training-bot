@@ -45,18 +45,46 @@ router.get('/tags', (req, res) => {
 });
 
 /**
+ * GET /api/topics
+ * The curated study topics (data/topics.json), grouped by exam domain.
+ *
+ * This is what a learner picks from. `/api/tags` still serves the raw, fine-grained
+ * vocabulary that search and "related questions" use - it is not the study menu.
+ */
+router.get('/topics', (req, res) => {
+  try {
+    const topics = questionService.getTopics();
+    const domains = [];
+    for (const topic of topics) {
+      let group = domains.find(d => d.domain === topic.domain);
+      if (!group) {
+        group = { domain: topic.domain, topics: [] };
+        domains.push(group);
+      }
+      group.topics.push(topic);
+    }
+    res.json({ domains, totalQuestions: questionService.getTotalCount() });
+  } catch (error) {
+    console.error('Error fetching topics:', error);
+    res.status(500).json({ error: 'Failed to fetch topics', code: 'INTERNAL_ERROR' });
+  }
+});
+
+/**
  * POST /api/quiz/start
  * Start a new quiz session
- * Body: { tags: ["security", "oauth"], count: 20 }
+ * Body: { topics: ["oauth-and-tokens"], count: 20 }  (preferred)
+ *    or { tags: ["security", "oauth"], count: 20 }   (raw tags, still supported)
  */
 router.post('/quiz/start', (req, res) => {
   try {
-    const { tags, count } = req.body;
+    const { tags, topics, count } = req.body;
 
-    // Validate tags
-    if (!tags || !Array.isArray(tags) || tags.length === 0) {
+    // Topics are the study menu; tags remain accepted for the raw vocabulary and older clients.
+    const byTopic = Array.isArray(topics) && topics.length > 0;
+    if (!byTopic && (!tags || !Array.isArray(tags) || tags.length === 0)) {
       return res.status(400).json({
-        error: 'At least one tag must be selected',
+        error: 'At least one topic or tag must be selected',
         code: 'INVALID_TAGS'
       });
     }
@@ -70,14 +98,16 @@ router.post('/quiz/start', (req, res) => {
       });
     }
 
-    // Get questions by tags
-    let questions = questionService.getQuestionsByTags(tags, limit);
-    
+    // Get questions by topic (preferred) or by raw tag
+    let questions = byTopic
+      ? questionService.getQuestionsByTopics(topics, limit)
+      : questionService.getQuestionsByTags(tags, limit);
+
     if (questions.length === 0) {
       return res.status(404).json({
-        error: 'No questions found for selected tags',
+        error: byTopic ? 'No questions found for selected topics' : 'No questions found for selected tags',
         code: 'NO_QUESTIONS',
-        availableTags: questionService.getTags()
+        availableTopics: questionService.getTopics().map(t => t.id)
       });
     }
 

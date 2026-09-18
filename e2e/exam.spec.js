@@ -14,6 +14,9 @@ async function mockExamQuiz(page) {
   await page.route('**/api/tags', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTags) })
   );
+  await page.route('**/api/topics', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockTopics) })
+  );
   await page.route('**/api/quiz/start', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(mockQuizSingleFirst) })
   );
@@ -309,6 +312,9 @@ test.describe('Exam Mode — Error Handling', () => {
     page.on('pageerror', (err) => errors.push(err.message));
 
     await page.route('**/api/tags', (route) =>
+      route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Server error' }) })
+    );
+    await page.route('**/api/topics', (route) =>
       route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'Server error' }) })
     );
 

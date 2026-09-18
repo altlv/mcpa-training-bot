@@ -18,13 +18,18 @@ class QuestionService {
    * Load all questions from data/questions/ directory
    */
   loadQuestions() {
+    // Reset first: the exam routes and the tests reload, and appending would duplicate the bank.
+    this.questions = [];
+    this.tags = new Set();
+    this.questionsByTag = {};
+
     const questionsDir = path.join(__dirname, '../../data/questions');
     
     // Load all question files (both single-select and multi-select)
     const files = fs.readdirSync(questionsDir)
       .filter(f => f.endsWith('.json') && !f.includes('bank'));
 
-    console.log(`📚 Loading questions from ${files.length} files...`);
+    console.error(`📚 Loading questions from ${files.length} files...`);
 
     files.forEach(file => {
       const filePath = path.join(questionsDir, file);
@@ -64,7 +69,7 @@ class QuestionService {
     });
 
     this.loaded = true;
-    console.log(`✅ Loaded ${this.questions.length} questions with ${this.tags.size} unique tags`);
+    console.error(`✅ Loaded ${this.questions.length} questions with ${this.tags.size} unique tags`);
     
     return {
       totalQuestions: this.questions.length,
@@ -81,6 +86,57 @@ class QuestionService {
       name: tag,
       count: this.questionsByTag[tag]?.length || 0
     }));
+  }
+
+  /**
+   * The curated study topics (data/topics.json), each with the questions it covers.
+   *
+   * Tags stay fine-grained because search needs that precision; a learner choosing what to
+   * study does not - most tags name a single question. A topic is a named group of tags,
+   * and every tag in the bank belongs to exactly one (asserted in test/data-integrity.test.js).
+   */
+  getTopics() {
+    return this.loadTopics().map(topic => ({
+      id: topic.id,
+      label: topic.label,
+      domain: topic.domain,
+      blurb: topic.blurb || '',
+      count: this.getQuestionsByTopics([topic.id]).length
+    }));
+  }
+
+  /** Raw topic definitions, read once. */
+  loadTopics() {
+    if (!this.topics) {
+      const file = path.join(__dirname, '../../data/topics.json');
+      this.topics = JSON.parse(fs.readFileSync(file, 'utf8')).topics;
+    }
+    return this.topics;
+  }
+
+  /** tag -> topic id, for scoring and for the "which topic was this" lookup. */
+  getTopicIdForTag(tag) {
+    if (!this.tagToTopic) {
+      this.tagToTopic = new Map();
+      for (const topic of this.loadTopics()) {
+        for (const tag of topic.tags) this.tagToTopic.set(tag, topic.id);
+      }
+    }
+    return this.tagToTopic.get(tag) || null;
+  }
+
+  /**
+   * Questions belonging to the given topics - the union of their tags.
+   * An unknown topic id contributes nothing rather than throwing: the picker and the API
+   * both validate first, and a silent empty set is easier to diagnose than a 500.
+   */
+  getQuestionsByTopics(topicIds, limit = 0) {
+    const wanted = new Set(topicIds);
+    const tags = [];
+    for (const topic of this.loadTopics()) {
+      if (wanted.has(topic.id)) tags.push(...topic.tags);
+    }
+    return this.getQuestionsByTags(tags, limit);
   }
 
   /**

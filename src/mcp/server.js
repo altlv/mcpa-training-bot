@@ -14,10 +14,25 @@ const fs = require('fs');
 const path = require('path');
 
 // Create MCP server
-const server = new McpServer({
-  name: 'mcpa-teaching-bot',
-  version: '1.0.0',
-});
+const server = new McpServer(
+  {
+    name: 'mcpa-teaching-bot',
+    version: '1.0.0',
+  },
+  {
+    // Advertise protocol logging (notifications/message). Without this the
+    // capability is missing from initialize and clients show an empty log pane.
+    capabilities: { logging: {} },
+  }
+);
+
+// Emit one protocol log message once the client completes the handshake.
+server.server.oninitialized = () => {
+  server.sendLoggingMessage({
+    level: 'info',
+    data: 'MCPA Teaching Bot: client initialized - session ready',
+  });
+};
 
 // Load cheat sheet content
 const cheatSheetPath = path.join(__dirname, '../../docs/learning-notes/EXAM-CHEAT-SHEET.md');
@@ -56,10 +71,14 @@ function loadQuizResults() {
  * Tool: search_concepts
  * Search MCP concepts from the cheat sheet
  */
-server.tool(
+server.registerTool(
   'search_concepts',
-  'Search MCP exam concepts from the cheat sheet. Use keywords to find relevant sections.',
-  { query: z.string().describe('Search query (e.g., "OAuth flow", "MRTR", "tools vs resources")') },
+  {
+    title: "Search the cheat sheet",
+    description: 'Search MCP exam concepts from the cheat sheet. Use keywords to find relevant sections.',
+    inputSchema: { query: z.string().describe('Search query (e.g., "OAuth flow", "MRTR", "tools vs resources")') },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
+  },
   async ({ query }) => {
     const lines = cheatSheetContent.split('\n');
     const results = [];
@@ -113,10 +132,14 @@ server.tool(
  * Tool: explain_topic
  * Get a detailed explanation of an MCP topic
  */
-server.tool(
+server.registerTool(
   'explain_topic',
-  'Get a detailed explanation of an MCP concept. Returns the full section from the cheat sheet.',
-  { topic: z.string().describe('Topic to explain (e.g., "Control model", "OAuth 2.1 Flow", "Stateless Core")') },
+  {
+    title: "Explain a topic",
+    description: 'Get a detailed explanation of an MCP concept. Returns the full section from the cheat sheet.',
+    inputSchema: { topic: z.string().describe('Topic to explain (e.g., "Control model", "OAuth 2.1 Flow", "Stateless Core")') },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
+  },
   async ({ topic }) => {
     const lines = cheatSheetContent.split('\n');
     let inSection = false;
@@ -160,12 +183,16 @@ server.tool(
  * Tool: get_questions_by_tag
  * Get quiz questions for a specific topic
  */
-server.tool(
+server.registerTool(
   'get_questions_by_tag',
-  'Get quiz questions filtered by topic tag. Returns question text and options (without answers for self-testing).',
-  { 
-    tag: z.string().describe('Tag to filter by (e.g., "security", "tools", "oauth", "mrtr")'),
-    include_answers: z.boolean().optional().describe('Whether to include correct answers (default: false)')
+  {
+    title: "Questions by tag",
+    description: 'Get quiz questions filtered by topic tag. Returns question text and options (without answers for self-testing).',
+    inputSchema: { 
+      tag: z.string().describe('Tag to filter by (e.g., "security", "tools", "oauth", "mrtr")'),
+      include_answers: z.boolean().optional().describe('Whether to include correct answers (default: false)')
+    },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
   },
   async ({ tag, include_answers }) => {
     const questions = questionService.getQuestionsByTags([tag], 10);
@@ -197,11 +224,15 @@ server.tool(
  * Tool: get_cheat_sheet_section
  * Get a specific section from the cheat sheet by heading
  */
-server.tool(
+server.registerTool(
   'get_cheat_sheet_section',
-  'Get a specific section from the exam cheat sheet. List available sections or get one by name.',
-  { 
-    section: z.string().describe('Section name (or "list" to see all sections)')
+  {
+    title: "Read a cheat-sheet section",
+    description: 'Get a specific section from the exam cheat sheet. List available sections or get one by name.',
+    inputSchema: { 
+      section: z.string().describe('Section name (or "list" to see all sections)')
+    },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
   },
   async ({ section }) => {
     if (section.toLowerCase() === 'list') {
@@ -258,13 +289,17 @@ server.tool(
  * Tool: search_knowledge
  * BM25 search across questions + cheat sheet + learning notes
  */
-server.tool(
+server.registerTool(
   'search_knowledge',
-  'Search the full knowledge base (questions, cheat sheet, learning notes) using BM25 keyword search. Returns ranked results with scores.',
   {
-    query: z.string().describe('Search query (e.g., "MRTR retry id", "OAuth scope challenge", "tools vs resources")'),
-    type: z.string().optional().describe('Filter by content type: "question", "cheat-sheet", "learning-note" (optional)'),
-    top_k: z.number().optional().describe('Max results to return (default 5, max 20)')
+    title: "Search all study material",
+    description: 'Search the full knowledge base (questions, cheat sheet, learning notes) using BM25 keyword search. Returns ranked results with scores.',
+    inputSchema: {
+      query: z.string().describe('Search query (e.g., "MRTR retry id", "OAuth scope challenge", "tools vs resources")'),
+      type: z.string().optional().describe('Filter by content type: "question", "cheat-sheet", "learning-note" (optional)'),
+      top_k: z.number().optional().describe('Max results to return (default 5, max 20)')
+    },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
   },
   async ({ query, type, top_k }) => {
     const k = Math.min(top_k || 5, 20);
@@ -309,11 +344,15 @@ server.tool(
  * Tool: get_weak_areas
  * Analyze quiz results and return weak topics
  */
-server.tool(
+server.registerTool(
   'get_weak_areas',
-  'Analyze past quiz results and return topics the student struggles with, sorted by weakness.',
-  { 
-    min_questions: z.number().optional().describe('Minimum questions per tag to include (default: 2)')
+  {
+    title: "Weak areas from past quizzes",
+    description: 'Analyze past quiz results and return topics the student struggles with, sorted by weakness.',
+    inputSchema: { 
+      min_questions: z.number().optional().describe('Minimum questions per tag to include (default: 2)')
+    },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
   },
   async ({ min_questions }) => {
     const threshold = min_questions || 2;
@@ -386,12 +425,16 @@ server.tool(
  * Tool: get_similar_questions
  * Find questions related to a concept or weak area
  */
-server.tool(
+server.registerTool(
   'get_similar_questions',
-  'Find questions similar to a topic or question. Useful for targeted practice on weak areas.',
-  { 
-    topic: z.string().describe('Topic or concept to find questions for'),
-    count: z.number().optional().describe('Number of questions (default: 5)')
+  {
+    title: "Similar practice questions",
+    description: 'Find questions similar to a topic or question. Useful for targeted practice on weak areas.',
+    inputSchema: { 
+      topic: z.string().describe('Topic or concept to find questions for'),
+      count: z.number().optional().describe('Number of questions (default: 5)')
+    },
+    annotations: {"readOnlyHint":true,"idempotentHint":true,"openWorldHint":false},
   },
   async ({ topic, count }) => {
     const numQuestions = count || 5;
@@ -440,10 +483,61 @@ server.tool(
  * Resource: mcpa://cheat-sheet
  * Full exam cheat sheet
  */
-server.resource(
+/**
+ * Tool: quiz_me
+ * LEGACY-ERA ELICITATION: this server sends an elicitation/create REQUEST to the client and
+ * waits for the answer. The 2026-07-28 era replaces that with an input_required RESULT that the
+ * client retries - see labs/weather-modern for the same idea on the modern wire.
+ */
+server.registerTool(
+  'quiz_me',
+  {
+    title: 'Ask which topic, then quiz me',
+    description: 'Ask the client which topic to quiz on, then return one practice question from that tag (without its answer).',
+    inputSchema: {},
+    annotations: { readOnlyHint: true, idempotentHint: false, openWorldHint: false },
+  },
+  async () => {
+    const tags = questionService.getTags().filter(t => t.count >= 3).slice(0, 15).map(t => t.name);
+    let answer;
+    try {
+      answer = await server.server.elicitInput({
+        message: 'Which topic should I quiz you on?',
+        requestedSchema: {
+          type: 'object',
+          properties: { tag: { type: 'string', enum: tags, title: 'Topic', description: 'A tag from this question bank' } },
+          required: ['tag'],
+        },
+      });
+    } catch (error) {
+      // A client that never declared the elicitation capability cannot be asked anything.
+      return { content: [{ type: 'text', text: 'Cannot ask which topic: ' + error.message }], isError: true };
+    }
+    if (answer.action !== 'accept' || !answer.content || !answer.content.tag) {
+      return { content: [{ type: 'text', text: 'No topic chosen (' + answer.action + ') - nothing to quiz.' }] };
+    }
+    const tag = String(answer.content.tag);
+    const questions = questionService.getQuestionsByTags([tag], 1);
+    if (questions.length === 0) {
+      return { content: [{ type: 'text', text: 'No questions tagged "' + tag + '".' }], isError: true };
+    }
+    const question = questions[0];
+    const options = (question.options || [])
+      .map(option => (typeof option === 'string' ? option : option.letter + '. ' + option.text))
+      .join('\n');
+    return {
+      content: [{
+        type: 'text',
+        text: `Topic: ${tag}\n\n${question.question}\n\n${options}\n\n(Answer withheld - say which option you pick and ask why.)`,
+      }],
+    };
+  }
+);
+
+server.registerResource(
   'cheat-sheet',
   'mcpa://cheat-sheet',
-  { mimeType: 'text/markdown', description: 'Complete MCPA exam cheat sheet' },
+  { title: "MCPA exam cheat sheet", mimeType: 'text/markdown', description: 'Complete MCPA exam cheat sheet' },
   async () => ({
     contents: [{ uri: 'mcpa://cheat-sheet', mimeType: 'text/markdown', text: cheatSheetContent }]
   })
@@ -453,10 +547,10 @@ server.resource(
  * Resource: mcpa://exam-domains
  * Exam domain weights
  */
-server.resource(
+server.registerResource(
   'exam-domains',
   'mcpa://exam-domains',
-  { mimeType: 'text/markdown', description: 'Exam domain weights and topic mapping' },
+  { title: "Exam domains and weights", mimeType: 'text/markdown', description: 'Exam domain weights and topic mapping' },
   async () => {
     const domains = `# MCPA Exam Domains
 
@@ -480,10 +574,10 @@ server.resource(
  * Resource: mcpa://glossary
  * MCP terms glossary
  */
-server.resource(
+server.registerResource(
   'glossary',
   'mcpa://glossary',
-  { mimeType: 'text/markdown', description: 'MCP terms and definitions' },
+  { title: "MCP glossary", mimeType: 'text/markdown', description: 'MCP terms and definitions' },
   async () => {
     const glossary = `# MCP Glossary
 
@@ -519,10 +613,14 @@ server.resource(
  * Tool: rebuild_index
  * Rebuild the BM25 search index from all sources
  */
-server.tool(
+server.registerTool(
   'rebuild_index',
-  'Rebuild the search index from all questions and learning materials. Call after adding/modifying questions or docs.',
-  {},
+  {
+    title: "Rebuild the search index",
+    description: 'Rebuild the search index from all questions and learning materials. Call after adding/modifying questions or docs.',
+    inputSchema: {},
+    annotations: {"readOnlyHint":false,"destructiveHint":false,"idempotentHint":true,"openWorldHint":false},
+  },
   async () => {
     try {
       searchIndex.build();
@@ -546,10 +644,13 @@ server.tool(
  * Prompt: teach-concept
  * Template for teaching an MCP concept
  */
-server.prompt(
+server.registerPrompt(
   'teach-concept',
-  'Teach an MCP concept with explanation, examples, and common pitfalls',
-  { concept: z.string().describe('MCP concept to teach (e.g., "tools", "MRTR", "OAuth flow")') },
+  {
+    title: "Teach an MCP concept",
+    description: 'Teach an MCP concept with explanation, examples, and common pitfalls',
+    argsSchema: { concept: z.string().describe('MCP concept to teach (e.g., "tools", "MRTR", "OAuth flow")') },
+  },
   async ({ concept }) => ({
     messages: [{
       role: 'user',
@@ -570,12 +671,15 @@ server.prompt(
  * Prompt: compare
  * Template for comparing two MCP concepts
  */
-server.prompt(
+server.registerPrompt(
   'compare',
-  'Compare two MCP concepts — similarities, differences, and when to use each',
-  { 
-    topic_a: z.string().describe('First concept (e.g., "tools")'),
-    topic_b: z.string().describe('Second concept (e.g., "resources")')
+  {
+    title: "Compare two concepts",
+    description: 'Compare two MCP concepts — similarities, differences, and when to use each',
+    argsSchema: { 
+      topic_a: z.string().describe('First concept (e.g., "tools")'),
+      topic_b: z.string().describe('Second concept (e.g., "resources")')
+    },
   },
   async ({ topic_a, topic_b }) => ({
     messages: [{

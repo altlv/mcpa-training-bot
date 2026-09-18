@@ -100,7 +100,7 @@ describe('Quiz API', () => {
       const res = await request('GET', '/api/health');
       assert.strictEqual(res.status, 200);
       assert.strictEqual(res.body.status, 'ok');
-      assert.ok(res.body.questions > 300, `Expected 300+ questions, got ${res.body.questions}`);
+      assert.ok(res.body.questions >= 200, `Expected the curated bank (200+), got ${res.body.questions}`);
     });
   });
 
@@ -112,6 +112,41 @@ describe('Quiz API', () => {
       assert.ok(res.body.tags.length > 50, `Expected 50+ tags, got ${res.body.tags.length}`);
       assert.ok(res.body.tags[0].name);
       assert.ok(res.body.tags[0].count > 0);
+    });
+  });
+
+  describe('GET /api/topics', () => {
+    it('should group the study topics under exam domains', async () => {
+      const res = await request('GET', '/api/topics');
+      assert.strictEqual(res.status, 200);
+      assert.ok(Array.isArray(res.body.domains) && res.body.domains.length > 0, 'no domains');
+      for (const group of res.body.domains) {
+        assert.ok(group.domain, 'a group is missing its domain name');
+        assert.ok(Array.isArray(group.topics) && group.topics.length > 0, `domain ${group.domain} has no topics`);
+        for (const topic of group.topics) {
+          assert.ok(topic.id && topic.label, `topic missing id/label in ${group.domain}`);
+          assert.ok(topic.count > 0, `topic ${topic.id} offers no questions`);
+        }
+      }
+    });
+
+    it('should offer far fewer topics than the bank has tags', async () => {
+      // The point of the layer: a picker a learner can read. If the two ever converge, the
+      // topics have stopped being a curation and this test says so.
+      const topicsRes = await request('GET', '/api/topics');
+      const tagsRes = await request('GET', '/api/tags');
+      const topicCount = topicsRes.body.domains.reduce((n, g) => n + g.topics.length, 0);
+      assert.ok(topicCount * 3 < tagsRes.body.tags.length,
+        `${topicCount} topics against ${tagsRes.body.tags.length} tags - the topic layer is not condensing anything`);
+    });
+
+    it('should cover every question in the bank across all topics', async () => {
+      const topicsRes = await request('GET', '/api/topics');
+      const ids = topicsRes.body.domains.flatMap(g => g.topics.map(t => t.id));
+      const res = await request('POST', '/api/quiz/start', { topics: ids, count: 'all' });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.body.questions.length, topicsRes.body.totalQuestions,
+        'selecting every topic must reach every question');
     });
   });
 
@@ -135,7 +170,7 @@ describe('Quiz API', () => {
 
   describe('POST /api/quiz/start', () => {
     it('should start a quiz with valid tags', async () => {
-      const quiz = await startQuiz(['security'], 3);
+      const quiz = await startQuiz(['oauth'], 3);
       assert.strictEqual(quiz.questions.length, 3);
       for (const q of quiz.questions) {
         assert.ok(q.id, 'Question missing id');
@@ -153,6 +188,32 @@ describe('Quiz API', () => {
         assert.strictEqual(q.explanation, undefined, `Question ${q.id} leaked explanation`);
         assert.strictEqual(q.correctAnswers, undefined, `Question ${q.id} leaked correctAnswers`);
       }
+    });
+
+    it('should start a quiz from a topic id', async () => {
+      const res = await request('POST', '/api/quiz/start', { topics: ['oauth-and-tokens'], count: 5 });
+      assert.strictEqual(res.status, 200);
+      assert.ok(res.body.questions.length > 0, 'topic selection returned nothing');
+    });
+
+    it('should return only questions belonging to the selected topic', async () => {
+      // The oracle is the topic definition itself: every returned question must carry at
+      // least one tag the topic claims, otherwise the picker is lying about what it selects.
+      const topics = JSON.parse(require('fs').readFileSync(
+        require('path').join(__dirname, '../data/topics.json'), 'utf8')).topics;
+      const debugging = topics.find(t => t.id === 'debugging');
+      const res = await request('POST', '/api/quiz/start', { topics: ['debugging'], count: 'all' });
+      assert.strictEqual(res.status, 200);
+      for (const q of res.body.questions) {
+        const hit = (q.tags || []).some(tag => debugging.tags.includes(tag));
+        assert.ok(hit, `question ${q.id} (tags: ${(q.tags || []).join(', ')}) is not in the debugging topic`);
+      }
+    });
+
+    it('should 404 on an unknown topic id rather than silently returning the whole bank', async () => {
+      const res = await request('POST', '/api/quiz/start', { topics: ['no-such-topic'], count: 5 });
+      assert.strictEqual(res.status, 404);
+      assert.strictEqual(res.body.code, 'NO_QUESTIONS');
     });
 
     it('should require at least one tag', async () => {
@@ -237,10 +298,10 @@ describe('Quiz API', () => {
     });
 
     it('should calculate percentage correctly for partial score', async () => {
-      const quiz = await startQuiz(['fundamentals'], 3);
+      const quiz = await startQuiz(['debugging'], 3);
 
       const questionService = require('../src/services/questionService');
-      const raw = questionService.getQuestionsByTags(['fundamentals'], 3);
+      const raw = questionService.getQuestionsByTags(['debugging'], 3);
       const prepared = questionService.prepareQuizQuestions(raw);
 
       // Answer only the first question correctly
@@ -337,7 +398,7 @@ describe('Quiz API', () => {
     });
 
     it('should load all questions', () => {
-      assert.ok(questionService.getTotalCount() >= 300);
+      assert.ok(questionService.getTotalCount() >= 200);
     });
 
     it('should return tags with counts', () => {
@@ -479,7 +540,7 @@ describe('Quiz API', () => {
     it('getAllQuestions should return all loaded questions', () => {
       const all = questionService.getAllQuestions();
       assert.ok(Array.isArray(all), 'getAllQuestions should return array');
-      assert.ok(all.length >= 300, `Expected 300+ questions, got ${all.length}`);
+      assert.ok(all.length >= 200, `Expected the curated bank (200+), got ${all.length}`);
       // Should match total count
       assert.strictEqual(all.length, questionService.getTotalCount(),
         'getAllQuestions length should match getTotalCount');

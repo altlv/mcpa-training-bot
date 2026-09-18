@@ -1,3 +1,5 @@
+> **HISTORICAL JOURNAL.** An append-only record of study sessions, accurate as of the day each entry was written. Never a description of the current code.
+
 # Session Log
 ## Track every study session - Your learning journey in detail!
 

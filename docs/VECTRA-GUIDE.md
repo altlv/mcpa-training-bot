@@ -1,3 +1,5 @@
+> **HISTORICAL — not the current design.** Vectra was evaluated and rejected; the bot searches with BM25 (`src/services/searchIndex.js`). Kept for the evaluation, not as setup instructions. Nothing in the repo depends on it.
+
 # Vectra Quick Start Guide
 ## Local Vector Database for MCPA Training Bot
 
@@ -225,5 +227,4 @@ The quiz engine won't need to change - only the search backend.
 
 ---
 
-*Last updated: 2026-08-13*
 *Part of: MCPA Training Bot project*
