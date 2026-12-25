@@ -280,7 +280,7 @@ By using this bot, you'll master:
 - **Backend:** Node.js + Express
 - **AI:** OpenAI-compatible API (OpenAI, OpenRouter, Groq, xAI, Ollama)
 - **Search:** BM25 text search with stemming
-- **MCP Server:** `@modelcontextprotocol/sdk` v1.30.0
+- **MCP Server:** `@modelcontextprotocol/sdk` v1.32.3
 - **Testing:** `node:test` (built-in) + Playwright (E2E)
 - **Frontend:** Vanilla HTML/CSS/JS
 - **Data:** JSON files (no database required)
