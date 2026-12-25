@@ -74,6 +74,42 @@ const MUTATIONS = [
     find: '"weather://alert-severity",',
     replace: '"weather://severity-renamed",',
   },
+  {
+    name: "paging: the end (drop nextCursor, so a client believes page one is everything)",
+    file: "src/paging.ts",
+    find: "...(more && last !== undefined ? { nextCursor: encode(keyOf(last)) } : {})",
+    replace: "...(more && last !== undefined ? {} : {})",
+  },
+  {
+    name: "paging: an empty cursor (test it for truth, so it silently means page one)",
+    file: "src/paging.ts",
+    find: "if (cursor !== undefined) {",
+    replace: "if (cursor) {",
+  },
+  {
+    name: "paging: an unknown cursor (start again instead of refusing it)",
+    file: "src/paging.ts",
+    find: "if (at === -1) {",
+    replace: "if (at === -2) {",
+  },
+  {
+    name: "paging: altered cursors (accept whatever the lenient decoder makes of them)",
+    file: "src/paging.ts",
+    find: " || encode(text.slice(PREFIX.length)) !== cursor",
+    replace: "",
+  },
+  {
+    name: "paging: the boundary (repeat the last item of a page on the next one)",
+    file: "src/paging.ts",
+    find: "start = at + 1;",
+    replace: "start = at;",
+  },
+  {
+    name: "paging: the last page (offer one more cursor when the list has ended)",
+    file: "src/paging.ts",
+    find: "start + size < all.length",
+    replace: "start < all.length",
+  },
 ];
 
 function run(command, args, cwd) {

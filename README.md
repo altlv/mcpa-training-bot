@@ -64,8 +64,13 @@ short list. Anything under `docs/` marked **HISTORICAL** describes the past on p
 
 ### Protocol Lab
 
-`/labs.html` is a wire view: pick a lab, and every JSON-RPC message in both directions lands
-in a transcript. Which labs exist, on which era and port, and what each one proves:
+`/labs.html` opens on **Challenge**: you see one message, predict what comes back (a result,
+`isError: true`, a JSON-RPC error, a question, or nothing), and a real server settles it. Pick
+the weather server for the current revision; it needs `npm install && npm run build` in
+`labs/weather-modern` first. The quiz bot works straight away.
+
+**Explore**, one click away, is the full wire view: pick a lab, and every JSON-RPC message in
+both directions lands in a transcript. Which labs exist, on which era and port, and what each one proves:
 **`labs/README.md`** — that file owns the lab list and the port table, so this one does not
 repeat them.
 

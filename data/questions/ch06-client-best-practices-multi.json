@@ -38,7 +38,7 @@
           "text": "Show the user a tool's inputs before sending the call"
         }
       ],
-      "explanation": "A, B and C are the client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent.",
+      "explanation": "Showing inputs, validating results against outputSchema, and applying timeouts with usage logging are client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent.",
       "tags": [
         "client-best-practices"
       ],

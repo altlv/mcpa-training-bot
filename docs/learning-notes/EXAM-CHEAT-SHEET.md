@@ -225,6 +225,19 @@ Remote server --> Many Clients | Local stdio server --> typically 1 client
 - `list_changed` notification **beats** an unexpired TTL
 - Return tools in **deterministic order** (protects LLM prompt caches)
 
+### Pagination **[ADDED]**
+- Works on `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`
+- The result carries `nextCursor`; send it back as `params.cursor`. The **server** picks the page size: there is no `limit`
+- Only a **missing** `nextCursor` ends the list. An **empty string is a valid cursor**
+- Cursors are opaque: never parse, edit or build one. Invalid cursor → **-32602** (SHOULD)
+- Each page has its own `ttlMs`; no consistency between pages. Old cursor refused → drop all cached pages, start again
+
+### Completion (`completion/complete`) **[ADDED]**
+- Autocompletes arguments of **prompts** (`ref/prompt`) and **resource templates** (`ref/resource`). Never tool arguments
+- Server MUST declare `completions`; without it → **-32601**
+- Result: `values` (max **100**), optional `total` and `hasMore`. Already chosen arguments travel in `context.arguments`
+- Clients SHOULD debounce; servers MUST validate input and rate limit
+
 ---
 
 ## JSON-RPC 2.0 (part of 14%)
@@ -506,7 +519,7 @@ Publishing all scopes in `scopes_supported` · wildcard scopes (`*`, `all`) · b
 - Launch: `npx @modelcontextprotocol/inspector` (Node **22.19.0+**)
 - Web UI port **6274** (session token in URL) · CLI/TUI OAuth callback **6276**
 - `--catalog` (writable, default `~/.mcp-inspector/mcp.json`; created + seeded if missing) vs `--config` (read-only, never written/seeded, **errors if file missing**) — **mutually exclusive!**
-- Seeding differs by client: web seeds 2 sample servers · CLI/TUI seed empty `{ "mcpServers": {} }`
+- Seeding differs by client: web seeds 3 sample servers (filesystem, everything, hosted example) · CLI/TUI seed empty `{ "mcpServers": {} }`
 - Per-server `protocolEra` in catalog: default **`legacy`**; `modernLogLevel` default `debug`
 - OAuth callback URL MUST be loopback (`127.0.0.1`/`localhost`, default port 6276) — code arrives over plaintext http, no override flag exists
 - NEVER combine `DANGEROUSLY_OMIT_AUTH` + `DANGEROUSLY_BIND_ALL_INTERFACES`
@@ -839,6 +852,15 @@ Rate yourself 1-5 after studying each topic:
 14. **Exam clock** - 90 minutes? **[ADDED]**
 
 ---
+
+## Revision log (2026-12-24)
+
+Checked against the specification repository (`modelcontextprotocol/modelcontextprotocol`, commit `fb2bcf7`), while re-verifying the question bank.
+
+| # | What changed |
+|---|--------------|
+| 1 | Inspector: the web client now seeds **three** sample servers, not two |
+| 2 | Added Pagination and Completion (new sections after Caching) |
 
 ## Revision log (2026-09-11)
 Checked against: modelcontextprotocol.io/specification/2026-07-28 (basic, architecture, MRTR, subscriptions, caching, versioning, changelog, deprecated, tools, resources, prompts, elicitation, stdio, Streamable HTTP, authorization + client registration + security considerations), the Security Best Practices page, jsonrpc.org/specification, the Inspector / Registry / Tasks / Governance / Security Policy docs, the LF exam page, and the AAIF launch announcement.

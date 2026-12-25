@@ -13,6 +13,7 @@
  *               mrtr_never_completes         never completes -> client round limit
  *   ERRORS      always_fails                 isError:true (a RESULT, not a protocol error)
  *               throws_unexpected            unhandled throw -> contained as isError:true
+ *   PAGING      resources/list               two per page, continued by an opaque cursor
  *   (real upstream failures: bad state code -> NWS 400, non-US point -> NWS 404; both
  *    come back as isError:true naming the status, so the model can self-correct)
  *   (client-driven: bad arguments -> isError:true (SEP-1303), unknown tool -> -32602)
@@ -25,6 +26,7 @@ import {
   createRequestStateCodec,
 } from "@modelcontextprotocol/server";
 import { z } from "zod";
+import { paginate } from "./paging.js";
 
 // Overridable so the wire tests can point the server at a local fake instead of the internet.
 const NWS_API_BASE = process.env.NWS_API_BASE ?? "https://api.weather.gov";
@@ -207,6 +209,85 @@ const UNITS_DOC = `# Units and formatting
 - \`get_forecast\` passes coordinates straight through, so only US locations resolve.
 - State codes are two letters (\`CA\`, \`NY\`); the API is case-insensitive, this lab upper-cases them.
 - Timestamps in forecasts are local to the forecast area, not UTC.\n`;
+
+const ALERT_TYPES_DOC = `# Watch, warning, advisory
+
+| Word | What the NWS means by it |
+|---|---|
+| Watch | Conditions are favourable for the hazard; it may or may not happen. Be prepared |
+| Warning | The hazard is happening, imminent or very likely. Take action |
+| Advisory | Less serious than a warning, but can still cause significant inconvenience. Be careful |
+
+The word tells you how certain and how serious. The \`severity\` field is a separate scale:
+see weather://alert-severity.\n`;
+
+const WIND_DOC = `# Beaufort wind scale (mph)
+
+| Force | Name | mph |
+|---|---|---|
+| 0 | Calm | under 1 |
+| 1 | Light air | 1-3 |
+| 2 | Light breeze | 4-7 |
+| 3 | Gentle breeze | 8-12 |
+| 4 | Moderate breeze | 13-18 |
+| 5 | Fresh breeze | 19-24 |
+| 6 | Strong breeze | 25-31 |
+| 7 | Near gale | 32-38 |
+| 8 | Gale | 39-46 |
+| 9 | Strong gale | 47-54 |
+| 10 | Storm | 55-63 |
+| 11 | Violent storm | 64-72 |
+| 12 | Hurricane | 73 and over |
+
+\`get_forecast\` returns wind the way the NWS words it, for example "5 to 10 mph".\n`;
+
+const COORDINATES_DOC = `# Coordinates for get_forecast
+
+- Decimal degrees, latitude first: Seattle is 47.6062, -122.3321.
+- West is negative. Dropping the minus sign puts a US city in Asia, and the NWS answers 404.
+- This lab rounds to four decimals before it calls the NWS, which is about 11 metres.\n`;
+
+type ReferenceDoc = { name: string; uri: string; title: string; description: string; text: string };
+
+/** Listed in this order, two to a page: small on purpose, so that five documents need a cursor. */
+const REFERENCE_DOCS: ReferenceDoc[] = [
+  {
+    name: "alert-severity-scale",
+    uri: "weather://alert-severity",
+    title: "NWS alert severity scale",
+    description: "What Minor / Moderate / Severe / Extreme mean, and what each expects of people.",
+    text: SEVERITY_DOC,
+  },
+  {
+    name: "units-conventions",
+    uri: "weather://units",
+    title: "Units and formatting conventions",
+    description: "What units the NWS API returns and what that implies for this server.",
+    text: UNITS_DOC,
+  },
+  {
+    name: "alert-types",
+    uri: "weather://alert-types",
+    title: "Watch, warning, advisory",
+    description: "How certain and how serious each of the three alert words is.",
+    text: ALERT_TYPES_DOC,
+  },
+  {
+    name: "wind-scale",
+    uri: "weather://wind-scale",
+    title: "Beaufort wind scale",
+    description: "Wind speeds in mph with their Beaufort force and name.",
+    text: WIND_DOC,
+  },
+  {
+    name: "coordinates",
+    uri: "weather://coordinates",
+    title: "Coordinates for get_forecast",
+    description: "How to write a location so that the NWS accepts it.",
+    text: COORDINATES_DOC,
+  },
+];
+const RESOURCES_PER_PAGE = 2;
 
 /** Build a fresh server instance. The HTTP entry calls this once per request. */
 export function createWeatherServer(): McpServer {
@@ -449,31 +530,21 @@ export function createWeatherServer(): McpServer {
   // ------------------------------------------------------------ resources
   // Data the *client* fetches: read-only, offline, no tool involved.
 
-  server.registerResource(
-    "alert-severity-scale",
-    "weather://alert-severity",
-    {
-      title: "NWS alert severity scale",
-      description: "What Minor / Moderate / Severe / Extreme mean, and what each expects of people.",
-      mimeType: "text/markdown",
-    },
-    async (uri) => ({
-      contents: [{ uri: uri.href, mimeType: "text/markdown", text: SEVERITY_DOC }],
-    }),
-  );
+  for (const { name, uri, text, ...display } of REFERENCE_DOCS) {
+    server.registerResource(name, uri, { ...display, mimeType: "text/markdown" }, async (url) => ({
+      contents: [{ uri: url.href, mimeType: "text/markdown", text }],
+    }));
+  }
 
-  server.registerResource(
-    "units-conventions",
-    "weather://units",
-    {
-      title: "Units and formatting conventions",
-      description: "What units the NWS API returns and what that implies for this server.",
-      mimeType: "text/markdown",
-    },
-    async (uri) => ({
-      contents: [{ uri: uri.href, mimeType: "text/markdown", text: UNITS_DOC }],
-    }),
-  );
+  // The SDK's own resources/list sends everything at once and ignores whatever cursor it is given.
+  // This replaces it. Reading a resource still goes through the registrations above.
+  server.server.setRequestHandler("resources/list", async (request) => {
+    const page = paginate(REFERENCE_DOCS, (doc) => doc.uri, RESOURCES_PER_PAGE, request.params?.cursor);
+    return {
+      resources: page.items.map(({ text: _text, ...listed }) => ({ ...listed, mimeType: "text/markdown" })),
+      ...(page.nextCursor === undefined ? {} : { nextCursor: page.nextCursor }),
+    };
+  });
 
   // ------------------------------------------------------------- prompts
   // User-invoked templates: they expand into messages, they do not run anything.

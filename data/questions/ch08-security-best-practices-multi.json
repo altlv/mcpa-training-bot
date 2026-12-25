@@ -121,7 +121,7 @@
           "text": "Letting the authorization server issue a subset of the requested scopes"
         }
       ],
-      "explanation": "A, B and C are mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and down-scoping tolerance, where the AS grants a subset, is also recommended.",
+      "explanation": "Publishing every scope, wildcard scopes, and trusting token scopes without server-side checks are the listed mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and so is down-scoping tolerance, where the authorization server grants a subset.",
       "tags": [
         "scopes",
         "least-privilege"

@@ -38,7 +38,7 @@
           "text": "The server writes its responses to stderr instead of stdout"
         }
       ],
-      "explanation": "stdout is protocol-only and messages are newline-delimited with no embedded newlines, so A, B and C corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id.",
+      "explanation": "stdout is protocol-only and messages are newline-delimited, so an embedded newline, a stray print() or a progress bar all corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id.",
       "tags": [
         "debugging",
         "stdio"
@@ -122,7 +122,7 @@
           "text": "400 with -32022 listing the server's supported versions"
         }
       ],
-      "explanation": "A, B and C are all metadata or header validation failures, and all are 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong.",
+      "explanation": "A header that disagrees with the body (-32020), a missing required _meta field (-32602) and an unsupported version (-32022) are all metadata failures, and all are HTTP 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong.",
       "tags": [
         "debugging",
         "http-status"

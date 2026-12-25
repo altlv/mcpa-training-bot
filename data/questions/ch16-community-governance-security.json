@@ -204,7 +204,7 @@
           "text": "Everything under CC BY 4.0, with code dual-licensed under MIT"
         }
       ],
-      "explanation": "All code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Contributors retain their copyright; no assignment is required.",
+      "explanation": "Code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Older MIT-licensed contributions whose authors have not agreed to relicensing stay under MIT. Contributors retain their copyright; no assignment is required.",
       "tags": [
         "governance",
         "licensing"

@@ -6,8 +6,8 @@
     "chapterName": "Server Concepts",
     "examDomain": "Interactions & Execution",
     "mode": "multi_select",
-    "questionCount": 3,
-    "revision": "v2.1 (curated 2026-09-12, 200 items, verified against the 2026-07-28 specification)"
+    "questionCount": 5,
+    "revision": "v2.2 (2026-12-25, pagination and completion added, verified against the 2026-07-28 specification)"
   },
   "questions": [
     {
@@ -38,7 +38,7 @@
           "text": "The subscriptionId in each notification equals the JSON-RPC id of the listen request"
         }
       ],
-      "explanation": "A, B and C are the mechanics. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist, and a graceful close sends the listen request's own result before closing: a drop without that result signals an unexpected disconnect.",
+      "explanation": "The acknowledgment comes first, lists only what the server agreed to honour, and every notification carries the listen request's id. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist. On a graceful close the server SHOULD answer the listen request before closing: a drop without that result signals an unexpected disconnect.",
       "tags": [
         "subscriptions"
       ],
@@ -133,6 +133,91 @@
         "A",
         "C",
         "D"
+      ]
+    },
+    {
+      "id": "ch3-m4",
+      "chapter": 3,
+      "type": "multi_select",
+      "difficulty": "hard",
+      "question": "Which statements about paginated lists in 2026-07-28 are correct? (Select all that apply.)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Prompts, tools, resources and resource templates can all be listed in pages"
+        },
+        {
+          "letter": "B",
+          "text": "A client may decode a cursor to jump straight to a page further on"
+        },
+        {
+          "letter": "C",
+          "text": "An invalid cursor should be answered with -32602 Invalid params"
+        },
+        {
+          "letter": "D",
+          "text": "Every page of one list must carry the same cacheScope as the first"
+        },
+        {
+          "letter": "E",
+          "text": "The pages together are guaranteed to be one consistent snapshot"
+        }
+      ],
+      "explanation": "All four list methods support pagination, an invalid cursor SHOULD produce -32602, and servers MUST use one cacheScope across the pages of a request, although ttlMs may differ. Cursors are opaque and must not be parsed. If data changes between fetches, a client may see duplicates or gaps.",
+      "tags": [
+        "pagination",
+        "cursors",
+        "caching"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/pagination",
+      "protocolVersion": "2026-07-28",
+      "answers": [
+        "A",
+        "C",
+        "D"
+      ]
+    },
+    {
+      "id": "ch3-m5",
+      "chapter": 3,
+      "type": "multi_select",
+      "difficulty": "medium",
+      "question": "Your server offers argument completion. Which statements about it are correct? (Select all that apply.)",
+      "options": [
+        {
+          "letter": "A",
+          "text": "One response may carry several hundred values if they are ranked"
+        },
+        {
+          "letter": "B",
+          "text": "Clients should debounce requests while the user is still typing"
+        },
+        {
+          "letter": "C",
+          "text": "Servers must validate completion inputs and rate limit the requests"
+        },
+        {
+          "letter": "D",
+          "text": "A server without the capability answers with isError: true"
+        },
+        {
+          "letter": "E",
+          "text": "A true hasMore tells the client that further matches exist"
+        }
+      ],
+      "explanation": "Debouncing is a client SHOULD, while input validation and rate limiting are MUSTs, because suggestions can leak data the user may not see. A response holds at most 100 values, with hasMore and an optional total for the rest. An unsupported method is a protocol error, -32601; isError belongs to tool results.",
+      "tags": [
+        "completion",
+        "rate-limiting"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/completion",
+      "protocolVersion": "2026-07-28",
+      "answers": [
+        "B",
+        "C",
+        "E"
       ]
     }
   ]

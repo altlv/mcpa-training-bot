@@ -61,7 +61,7 @@
       "options": [
         {
           "letter": "A",
-          "text": "Arguments do not match the declared schema — -32602"
+          "text": "prompts/get names a prompt the server does not have — -32602"
         },
         {
           "letter": "B",
@@ -80,7 +80,7 @@
           "text": "The request is valid but the backend API timed out — -32600"
         }
       ],
-      "explanation": "-32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021, not the internal-error code.",
+      "explanation": "-32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. Bad input to a tool that exists is different: it comes back as a result with isError: true, so the model can correct itself. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021.",
       "tags": [
         "json-rpc",
         "error-codes"
@@ -122,7 +122,7 @@
           "text": "Every code in the reserved range now maps to a fixed HTTP status code"
         }
       ],
-      "explanation": "The allocation policy splits the range as in A and B and pushes new application codes outside the reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one.",
+      "explanation": "The allocation policy marks -32000 to -32019 as legacy, reserves -32020 to -32099 for MCP itself, and pushes new application codes outside the JSON-RPC reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one.",
       "tags": [
         "json-rpc",
         "error-codes"

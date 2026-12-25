@@ -47,7 +47,8 @@ responds to a server-initiated request.
 
 ## Driving them from the browser
 
-`npm start` at the repo root, then open http://localhost:3000/labs.html. The backend
+`npm start` at the repo root, then open http://localhost:3000/labs.html and
+switch to **Explore**. The backend
 (`src/routes/labs.js`) only ever starts labs from its whitelist:
 
 - **stdio labs** are spawned per session; the page sends `initialize`, waits for the reply,
@@ -73,8 +74,15 @@ live documents name against what `src/server.js` actually mounts. Two of the mut
 `npm run mutate:app` move the Swagger mount and a lab's port, so a document that quietly stops
 matching the code fails a suite instead of misleading a reader.
 
-**Not covered there, declared rather than implied:** `public/js/labs.js` itself (no DOM tests —
-it is exercised by hand), the Inspector launcher (it shells out to `npx`), the gmail lab through
+**Challenge**, the default view, asks you to predict each reply. The verdict is read from what the
+server actually sent (`classify()` in `public/js/lab-challenges.js`), never from a stored answer.
+`test/lab-challenges.test.js` plays every challenge against the real servers, so an explanation
+that stops matching its server fails a suite. The weather half is skipped until that lab is built.
+Each challenge lists the exam questions it demonstrates, and the practice exam's answer review
+links a missed one straight to it (`/labs.html?challenge=<id>`).
+
+**Not covered there, declared rather than implied:** the Explore half of `public/js/labs.js` (only
+`e2e/lab-challenge.spec.js` opens it; its flow buttons are exercised by hand), the Inspector launcher (it shells out to `npx`), the gmail lab through
 the backend (it needs real Google tokens), and a full OAuth happy path through the callback
 (that needs a human consent click; the failure paths are what the suite pins down).
 

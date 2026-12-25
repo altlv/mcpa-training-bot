@@ -18,6 +18,7 @@
  *     the failure paths below are the ones a client must get right
  */
 
+require('./support/results-dir');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('child_process');

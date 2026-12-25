@@ -11,6 +11,7 @@
  *  - per-request log opt-in (`_meta["io.modelcontextprotocol/logLevel"]`) and SSE log frames
  *  - mirrored `Mcp-Param-*` headers (SEP-2243) and `-32020` for *missing* mirrored headers
  *  - subscriptions/listen streams, TTL/caching semantics
+ *  - a cursor that is not a string: SDK 2.0.0 answers -32603 before our handler runs
  *  - the Inspector's own era negotiation (that is the client's side, done by hand)
  */
 import { test } from "node:test";
@@ -124,6 +125,23 @@ test("should refuse a POST that carries no version header at all", async () => {
   });
 });
 
+test("should refuse a 2025 client with -32022 when it opens with initialize", async () => {
+  await withServer(async () => {
+    const response = await fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({
+        jsonrpc: "2.0", id: 1, method: "initialize",
+        params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "wire-test", version: "1.0.0" } },
+      }),
+    });
+    assert.equal(response.status, 400);
+    const { error } = (await response.json()) as any;
+    assert.equal(error.code, -32022);
+    assert.deepEqual(error.data.supported, [REVISION]);
+  });
+});
+
 test("should refuse GET on the endpoint because modern has no session stream", async () => {
   await withServer(async () => {
     const response = await fetch(ENDPOINT, { method: "GET" });
@@ -154,5 +172,78 @@ test("should carry a sealed requestState when a tool needs a second round", asyn
     const match = probe.body.match(/"requestState"\s*:\s*"([^"]+)"/);
     assert.ok(match, "requestState must be present as a string");
     assert.ok(match[1].length > 20, "requestState should look sealed, not empty");
+  });
+});
+
+// ---------------------------------------------------------------- pagination
+
+/** The JSON-RPC message in a reply, whether it came as plain JSON or as one SSE event. */
+function message(probe: Probe): any {
+  const data = probe.body.split("\n").find((line) => line.startsWith("data:"));
+  return JSON.parse(data ? data.slice(5) : probe.body);
+}
+
+const listResources = async (params: Record<string, unknown> = {}) => message(await post("resources/list", params));
+
+test("should deliver every resource exactly once when the client follows nextCursor to the end", async () => {
+  await withServer(async () => {
+    const pages: any[] = [];
+    let cursor: string | undefined;
+    do {
+      const { result } = await listResources(cursor === undefined ? {} : { cursor });
+      pages.push(result);
+      cursor = result.nextCursor;
+    } while (cursor !== undefined && pages.length < 10);
+
+    assert.ok(pages.length > 1, "one page proves nothing about paging");
+    const uris = pages.flatMap((page) => page.resources.map((r: any) => r.uri));
+    assert.deepEqual(uris, [
+      "weather://alert-severity", "weather://units", "weather://alert-types", "weather://wind-scale", "weather://coordinates",
+    ]);
+    // The last page must leave the field out: null or "" would not mean "the end" to a client.
+    assert.ok(!("nextCursor" in pages.at(-1)));
+    assert.ok(pages.every((page) => page.resources.length > 0), "an empty page was sent");
+    // MUST: one cacheScope for all the pages of a list.
+    assert.equal(new Set(pages.map((page) => page.cacheScope)).size, 1);
+    assert.ok(pages.every((page) => page.resultType === "complete"));
+  });
+});
+
+test("should list what a client can then read, when it takes a uri from a later page", async () => {
+  await withServer(async () => {
+    const first = await listResources();
+    const second = await listResources({ cursor: first.result.nextCursor });
+    const listed = second.result.resources[0];
+    assert.ok(listed.title && listed.description && !("text" in listed), "a listing describes a document, it does not contain it");
+    const probe = await post("resources/read", { uri: listed.uri }, { headers: { "Mcp-Name": listed.uri } });
+    assert.equal(message(probe).result.contents[0].mimeType, listed.mimeType);
+  });
+});
+
+test("should answer the same page when a cursor is sent twice, since no server memory is involved", async () => {
+  await withServer(async () => {
+    const { nextCursor } = (await listResources()).result;
+    const [once, again] = [await listResources({ cursor: nextCursor }), await listResources({ cursor: nextCursor })];
+    assert.deepEqual(once.result, again.result);
+  });
+});
+
+test("should answer -32602 when the cursor is not one this server issued", async () => {
+  await withServer(async () => {
+    const real = (await listResources()).result.nextCursor as string;
+    const forged = Buffer.from("after:weather://nope").toString("base64url");
+    const cases: Record<string, unknown> = {
+      "made up": "not-a-real-cursor",
+      // A server that tests the cursor for truth would send page one here.
+      "an empty string": "",
+      "an offset, as a guess": "2",
+      "a real one with a character added": real + "!",
+      "a real one cut short": real.slice(0, -4),
+      "well formed, naming no resource": forged,
+    };
+    for (const [what, cursor] of Object.entries(cases)) {
+      const reply = await listResources({ cursor });
+      assert.equal(reply.error?.code, -32602, `cursor ${what} got ${JSON.stringify(reply).slice(0, 200)}`);
+    }
   });
 });

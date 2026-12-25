@@ -81,7 +81,7 @@
           "text": "Reject a request whose Origin header is present and invalid with 403"
         }
       ],
-      "explanation": "A, B and C are spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued.",
+      "explanation": "404 with -32601, 202 for an accepted notification and 403 for a bad Origin are all spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued.",
       "tags": [
         "transports",
         "streamable-http"
@@ -104,7 +104,7 @@
       "options": [
         {
           "letter": "A",
-          "text": "A tool that marks a number parameter is dropped from tools/list"
+          "text": "A client drops a tool that marks a number parameter from tools/list"
         },
         {
           "letter": "B",
@@ -116,14 +116,14 @@
         },
         {
           "letter": "D",
-          "text": "Promoted values travel in the params object as well, for compatibility"
+          "text": "A promoted value is removed from params.arguments, so it travels once"
         },
         {
           "letter": "E",
           "text": "Values that are not plain ASCII use the =?base64?...?= sentinel form"
         }
       ],
-      "explanation": "The allowed types are string, integer and boolean — never number — and a server that violates that must drop the offending tool from tools/list rather than advertise it. Non-ASCII values are encoded with the Base64 sentinel; the value does not also travel in params.",
+      "explanation": "The allowed types are string, integer and boolean, never number. The check is the CLIENT's: it MUST exclude just the offending tool from tools/list. The header mirrors the value, which also stays in params.arguments, and a server that reads the body MUST reject a mismatch with 400 and -32020. Values that are not header-safe use the Base64 sentinel.",
       "tags": [
         "x-mcp-header",
         "params"

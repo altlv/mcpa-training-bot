@@ -54,8 +54,8 @@
       "id": "resources-and-prompts",
       "label": "Resources and prompts",
       "domain": "Interactions & Execution",
-      "blurb": "Application-controlled data and user-picked templates, plus lists, caching and subscriptions.",
-      "tags": ["resources", "prompts", "roots", "sampling", "subscriptions", "list-changed", "list-stability", "caching", "prompt-cache", "artifacts", "input", "ui"]
+      "blurb": "Application-controlled data and user-picked templates, plus lists, pagination, completion, caching and subscriptions.",
+      "tags": ["resources", "prompts", "roots", "sampling", "subscriptions", "list-changed", "list-stability", "caching", "prompt-cache", "artifacts", "input", "ui", "pagination", "cursors", "completion", "resource-templates", "rate-limiting"]
     },
     {
       "id": "elicitation-and-mrtr",

@@ -3,6 +3,7 @@
  * Tests quiz API endpoints with meaningful assertions
  */
 
+require('./support/results-dir');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const http = require('http');

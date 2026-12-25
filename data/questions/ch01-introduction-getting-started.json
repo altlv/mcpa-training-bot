@@ -34,7 +34,7 @@
           "text": "40 bespoke connectors become 5, because one server can front all 8 systems"
         }
       ],
-      "explanation": "MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code (B) or fronting several systems behind one server (D) are implementation choices, not what the protocol changes.",
+      "explanation": "MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code or fronting several systems behind one server are implementation choices, not what the protocol changes.",
       "tags": [
         "mcp-basics",
         "integration-problem"

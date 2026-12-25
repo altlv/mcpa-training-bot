@@ -219,7 +219,7 @@
       "chapter": 15,
       "type": "scenario",
       "difficulty": "hard",
-      "question": "Your server must serve both legacy clients and 2026-07-28 clients. What tells a request which era it belongs to?",
+      "question": "Your server must serve both legacy clients and 2026-07-28 clients. What tells it which era a client belongs to?",
       "options": [
         {
           "letter": "A",
@@ -227,18 +227,18 @@
         },
         {
           "letter": "B",
-          "text": "The MCP-Protocol-Version header on the POST, with modern requests also carrying _meta"
+          "text": "How it opens: modern requests carry _meta, legacy clients send initialize"
         },
         {
           "letter": "C",
-          "text": "The first message, since only legacy clients open the exchange with an initialize request"
+          "text": "The MCP-Protocol-Version header alone, since legacy clients never send one"
         },
         {
           "letter": "D",
           "text": "The endpoint path, since each era is served on its own URL by convention"
         }
       ],
-      "explanation": "The advertised revision in the MCP-Protocol-Version header is the signal, and modern requests additionally carry per-request _meta. Session ids and the initialize handshake were removed in 2026-07-28, so their absence is the rule and not an era marker.",
+      "explanation": "A dual-era server goes by how the client opens: modern per-request _meta means the stateless 2026-07-28 rules, and an initialize request selects legacy semantics for that process or session. The header alone is not enough, because 2025-06-18 and 2025-11-25 clients send MCP-Protocol-Version too.",
       "tags": [
         "versioning",
         "dual-era"
@@ -272,7 +272,7 @@
           "text": "Removal comes twelve months after the 2026-07-28 release, like every other deprecation"
         }
       ],
-      "explanation": "HTTP+SSE has been Deprecated since 2025-03-26 and its removal is tied to a process milestone: three months after SEP-2596 is marked Final. The generic twelve-month floor covers the features deprecated in 2026-07-28.",
+      "explanation": "HTTP+SSE has been Deprecated since 2025-03-26 and its earliest removal is tied to a process milestone: three months after SEP-2596 is marked Final. That SEP is now Final. The generic twelve-month floor covers the features deprecated in 2026-07-28, and an earliest-removal date only makes a feature eligible for removal.",
       "tags": [
         "lifecycle",
         "http-sse"

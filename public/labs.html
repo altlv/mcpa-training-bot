@@ -22,7 +22,7 @@
         </svg>
         <span class="brand-text">
           <span class="brand-title">MCPA Training Bot</span>
-          <span class="brand-page">MCP messages on the wire — both eras, failures included</span>
+          <span class="brand-page">Predict what an MCP server answers</span>
         </span>
       </a>
       <nav class="site-nav" aria-label="Main">
@@ -36,9 +36,19 @@
     </div>
   </header>
 
-  <!-- Visual order: labs rail | message + compose + flows | transcript.
+  <div class="view-switch" role="group" aria-label="Lab view">
+    <button id="tab-challenge" type="button" aria-pressed="true">Challenge</button>
+    <button id="tab-explore" type="button" aria-pressed="false">Explore</button>
+  </div>
+
+  <main id="challenge-view" class="challenge-view">
+    <section id="challenge-card" class="challenge-card" aria-label="Challenge"></section>
+  </main>
+
+  <!-- Explore: the full wire view.
+       Visual order: labs rail | flows + message + compose | transcript.
        DOM order matches, so keyboard tab order follows the eye. -->
-  <main class="lab-layout">
+  <main id="explore-view" class="lab-layout" hidden>
 
     <!-- 1. labs rail -->
     <aside class="labs-rail" aria-label="Labs">
@@ -51,25 +61,28 @@
           <code>http</code> is an endpoint — localhost or remote.</p>
         <p><strong>Era</strong> is what the server serves: <code>initialize</code> (2025 handshake) or
           <code>2026-07-28</code> (per-request <code>_meta</code>, no handshake).</p>
-        <p><strong>"calls …"</strong> is the server's own outbound call, never the client's.
+        <p>Hover a card for its port and upstream: <strong>"calls …"</strong> is the server's own outbound call, never the client's.
           <strong>Deprecated</strong> marks retiring features (logging, roots, sampling — SEP-2577).</p>
         <p><strong>OAuth</strong> labs refuse calls without a token: walk the OAuth flow group first.</p>
       </details>
     </aside>
 
-    <!-- 2. message + compose + flows -->
-    <section class="detail-pane" aria-label="Selected message, compose and flows">
+    <!-- 2. flows + message + compose -->
+    <section class="detail-pane" aria-label="Flows, selected message and compose">
+      <div id="mtrr-helper" class="mtrr-helper" hidden></div>
+      <div id="oauth-helper" class="oauth-helper" hidden></div>
+
+      <h2 class="pane-title">Send something</h2>
+      <div id="flow-map" class="flow-map"></div>
+
       <div class="detail-head">
-        <h2 class="pane-title" id="detail-title">Selected message — read-only</h2>
+        <h2 class="pane-title" id="detail-title">Selected message</h2>
         <div class="pane-actions">
           <button id="btn-edit-send" class="btn" type="button" disabled>Edit &amp; send</button>
           <button id="btn-copy" class="btn btn-ghost" type="button">Copy</button>
         </div>
       </div>
       <pre id="detail" class="detail mono is-empty">Click a message in the transcript to see it in full.</pre>
-
-      <div id="mtrr-helper" class="mtrr-helper" hidden></div>
-      <div id="oauth-helper" class="oauth-helper" hidden></div>
 
       <details id="compose-box" class="compose-box">
         <summary>Write a message by hand — or edit what a flow button filled in</summary>
@@ -81,9 +94,6 @@
         <button id="btn-send" class="btn btn-primary" type="button" disabled>Send message</button>
         <span class="hint" id="compose-hint">Pick a lab on the left to start a session.</span>
       </div>
-
-      <h2 class="pane-title">Flows — pick one and see what comes back</h2>
-      <div id="flow-map" class="flow-map"></div>
     </section>
 
     <!-- 3. transcript -->
@@ -92,17 +102,19 @@
         <h2 class="pane-title" id="session-title">No session</h2>
         <div class="pane-actions">
           <label class="log-toggle" title="Show the lab servers' own request logs (stderr)">
-            <input type="checkbox" id="toggle-stderr" checked> server logs
+            <input type="checkbox" id="toggle-stderr"> server logs
           </label>
           <span class="badge" id="session-state">idle</span>
           <button id="btn-clear" class="btn btn-ghost" type="button">Clear</button>
         </div>
       </header>
-      <ol id="transcript" class="transcript" aria-live="polite"></ol>
+      <ol id="transcript" class="transcript hide-stderr" aria-live="polite"></ol>
       <p class="empty-state" id="transcript-empty">Start a lab and send a message — every line sent and received lands here.</p>
     </section>
   </main>
 
   <script src="js/labs.js"></script>
+  <script src="js/lab-challenges.js"></script>
+  <script src="js/lab-challenge-ui.js"></script>
 </body>
 </html>

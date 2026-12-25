@@ -6,8 +6,8 @@
     "chapterName": "Server Concepts",
     "examDomain": "Interactions & Execution",
     "mode": "single_select",
-    "questionCount": 8,
-    "revision": "v2.1 (curated 2026-09-12, 200 items, verified against the 2026-07-28 specification)"
+    "questionCount": 14,
+    "revision": "v2.2 (2026-12-25, pagination and completion added, verified against the 2026-07-28 specification)"
   },
   "questions": [
     {
@@ -281,6 +281,212 @@
       ],
       "domain": "Interactions & Execution",
       "source": "specification/2026-07-28/server/tools",
+      "protocolVersion": "2026-07-28",
+      "answer": "D"
+    },
+    {
+      "id": "ch3-q9",
+      "chapter": 3,
+      "type": "mcq",
+      "difficulty": "medium",
+      "question": "A tools/list response arrives with nextCursor set to an empty string. What should the client do?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Stop, because an empty cursor marks the last page of the list"
+        },
+        {
+          "letter": "B",
+          "text": "Send tools/list again with that empty string as the cursor"
+        },
+        {
+          "letter": "C",
+          "text": "Start again from the first page, because the cursor is damaged"
+        },
+        {
+          "letter": "D",
+          "text": "Reject the response, because a cursor may never be empty"
+        }
+      ],
+      "explanation": "Only a missing nextCursor ends the list. A cursor is opaque, and an empty string is a valid one, so clients MUST NOT treat it as the end of results. A check such as \"if (nextCursor)\" silently loses every page after this one.",
+      "tags": [
+        "pagination",
+        "cursors"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/pagination",
+      "protocolVersion": "2026-07-28",
+      "answer": "B"
+    },
+    {
+      "id": "ch3-q10",
+      "chapter": 3,
+      "type": "mcq",
+      "difficulty": "medium",
+      "question": "Your interface shows 50 tools per screen. How does your client ask an MCP server for pages of exactly 50?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Set params.limit to 50 on each of its list requests"
+        },
+        {
+          "letter": "B",
+          "text": "Declare a page size of 50 in its clientCapabilities"
+        },
+        {
+          "letter": "C",
+          "text": "Write the page size into the cursor before returning it"
+        },
+        {
+          "letter": "D",
+          "text": "It cannot: the server alone decides how large a page is"
+        }
+      ],
+      "explanation": "Page size is determined by the server, and clients MUST NOT assume a fixed one. The only paging parameter is cursor, which clients must not parse or modify. To show 50 at a time, collect pages and split them in your own interface.",
+      "tags": [
+        "pagination",
+        "cursors"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/pagination",
+      "protocolVersion": "2026-07-28",
+      "answer": "D"
+    },
+    {
+      "id": "ch3-q11",
+      "chapter": 3,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "You cached four pages of resources/list. Page 3 expires, and fetching it again with its old cursor returns an error. What does the spec recommend?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Discard all the cached pages and fetch the list again from the start"
+        },
+        {
+          "letter": "B",
+          "text": "Keep the other three pages and show a gap where the third one was"
+        },
+        {
+          "letter": "C",
+          "text": "Send the same cursor under new request ids until it is accepted again"
+        },
+        {
+          "letter": "D",
+          "text": "Work out a fresh cursor for the page from the ones on either side of it"
+        }
+      ],
+      "explanation": "When a previously valid cursor is refused, clients SHOULD discard all cached pages and re-fetch from the beginning. Pages carry no consistency guarantee between them, so the ones you kept may no longer line up, and a cursor is opaque, so a new one cannot be worked out.",
+      "tags": [
+        "pagination",
+        "cursors",
+        "caching"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/caching",
+      "protocolVersion": "2026-07-28",
+      "answer": "A"
+    },
+    {
+      "id": "ch3-q12",
+      "chapter": 3,
+      "type": "mcq",
+      "difficulty": "medium",
+      "question": "You want users to see suggestions while they fill in an argument of your prompt. What does your server have to do?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Add an enum to the inputSchema that the prompt definition declares"
+        },
+        {
+          "letter": "B",
+          "text": "Push a notification with new suggestions after each key the user presses"
+        },
+        {
+          "letter": "C",
+          "text": "Declare the completions capability and answer completion/complete"
+        },
+        {
+          "letter": "D",
+          "text": "List every suggestion next to the argument in the prompts/list result"
+        }
+      ],
+      "explanation": "Servers that support completion MUST declare the completions capability, and clients then send completion/complete. Without it, the expected answer to that method is -32601. Prompts have a list of arguments, not an inputSchema, and suggestions are requested by the client, never pushed.",
+      "tags": [
+        "completion",
+        "prompts"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/completion",
+      "protocolVersion": "2026-07-28",
+      "answer": "C"
+    },
+    {
+      "id": "ch3-q13",
+      "chapter": 3,
+      "type": "mcq",
+      "difficulty": "easy",
+      "question": "Which values can a client ask a server to autocomplete through completion/complete?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "Arguments of tools, before the model calls them"
+        },
+        {
+          "letter": "B",
+          "text": "Arguments of prompts and of resource templates"
+        },
+        {
+          "letter": "C",
+          "text": "Fields of a form that the server elicits"
+        },
+        {
+          "letter": "D",
+          "text": "Any string parameter of any MCP request"
+        }
+      ],
+      "explanation": "There are two reference types: ref/prompt names a prompt, and ref/resource gives a resource URI or URI template. Tool arguments are written by the model, and elicitation forms describe their own fields, so neither has a reference type.",
+      "tags": [
+        "completion",
+        "resource-templates"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/completion",
+      "protocolVersion": "2026-07-28",
+      "answer": "B"
+    },
+    {
+      "id": "ch3-q14",
+      "chapter": 3,
+      "type": "scenario",
+      "difficulty": "hard",
+      "question": "A prompt takes a language and a framework. The user has chosen python and types \"fla\" for the framework. How does the server know to suggest Flask?",
+      "options": [
+        {
+          "letter": "A",
+          "text": "It remembers the language from the earlier completion request on this connection"
+        },
+        {
+          "letter": "B",
+          "text": "It asks the user to confirm the language through elicitation before it answers"
+        },
+        {
+          "letter": "C",
+          "text": "The client joins both values into argument.value, separated by a comma"
+        },
+        {
+          "letter": "D",
+          "text": "The client sends the chosen language along in context.arguments"
+        }
+      ],
+      "explanation": "With several arguments, clients should include the already resolved ones in context.arguments. MCP is stateless, so the server must not rely on an earlier request from the same connection, and argument holds only the one name and value being completed.",
+      "tags": [
+        "completion",
+        "prompts",
+        "statelessness"
+      ],
+      "domain": "Interactions & Execution",
+      "source": "specification/2026-07-28/server/utilities/completion",
       "protocolVersion": "2026-07-28",
       "answer": "D"
     }

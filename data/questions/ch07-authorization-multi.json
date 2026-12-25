@@ -80,7 +80,7 @@
           "text": "MCP servers MUST implement OAuth 2.0 Protected Resource Metadata (RFC 9728)"
         }
       ],
-      "explanation": "A, B and C are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity.",
+      "explanation": "Protected Resource Metadata on the server, at least one metadata mechanism on the authorization server, and client support for both mechanisms are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity.",
       "tags": [
         "oauth",
         "discovery"

@@ -38,7 +38,7 @@
           "text": "The web UI listens on port 6274 and protects its API with a session token"
         }
       ],
-      "explanation": "A, B and C are documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open.",
+      "explanation": "The three client forms, the session-token-protected web UI on 6274, and rejecting --catalog together with --config are all documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open.",
       "tags": [
         "inspector",
         "usage"

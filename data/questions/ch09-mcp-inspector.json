@@ -84,7 +84,7 @@
       "chapter": 9,
       "type": "mcq",
       "difficulty": "medium",
-      "question": "Why must the Inspector's OAuth callback URL stay on loopback, and what is the default?",
+      "question": "Why must the Inspector CLI's OAuth callback URL stay on loopback, and what is the default?",
       "options": [
         {
           "letter": "A",
@@ -103,7 +103,7 @@
           "text": "It need not be loopback: --callback-url accepts any host reachable by the browser"
         }
       ],
-      "explanation": "The local callback listener receives the authorization code over plaintext http, so any non-loopback host is rejected and there is no flag to override it. The default is http://127.0.0.1:6276/oauth/callback; 6274 is the web UI port.",
+      "explanation": "The CLI and TUI listener receives the authorization code over plaintext http, so any non-loopback host is rejected and no flag overrides that; --callback-url can only pick another loopback address. The default is http://127.0.0.1:6276/oauth/callback. The web client instead uses its own origin, by default port 6274.",
       "tags": [
         "inspector",
         "oauth"
@@ -156,22 +156,22 @@
       "options": [
         {
           "letter": "A",
-          "text": "The CLI seeds two sample servers; the web client starts empty so nothing is created silently"
+          "text": "The CLI seeds three sample servers; the web client starts empty so nothing is created silently"
         },
         {
           "letter": "B",
-          "text": "Both seed the same two sample servers, so sessions are reproducible"
+          "text": "Both seed the same three sample servers, so sessions are reproducible"
         },
         {
           "letter": "C",
-          "text": "The web client seeds two sample servers; the CLI and TUI seed an empty mcpServers object"
+          "text": "The web client seeds three sample servers; the CLI and TUI seed an empty mcpServers object"
         },
         {
           "letter": "D",
           "text": "Neither seeds anything: seeding only happens when --seed is passed"
         }
       ],
-      "explanation": "Seeding happens only when the file does not exist. The web backend seeds a filesystem and an everything server so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }.",
+      "explanation": "Seeding happens only when the file does not exist. The web backend seeds three servers (filesystem, everything and the hosted example server) so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }.",
       "tags": [
         "inspector",
         "seeding"
