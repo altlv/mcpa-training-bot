@@ -38,7 +38,7 @@
           "text": "Communicating with exactly one server"
         }
       ],
-      "explanation": "The architecture page lists exactly A, B, C (plus routing messages and managing subscriptions) for clients. Deciding what the model sees and holding credentials are host concerns.",
+      "explanation": "The architecture page assigns clients exactly one server each, per-request version and capabilities, and the security boundary between servers, plus routing messages and managing subscriptions. Deciding what the model sees and holding credentials are host concerns.",
       "tags": [
         "roles",
         "responsibilities"

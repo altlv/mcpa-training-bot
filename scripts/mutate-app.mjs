@@ -20,6 +20,8 @@ const SUITES = [
   'test/docs.test.js',
   'test/data-integrity.test.js',
   'test/api.test.js',
+  'test/results.test.js',
+  'test/lab-challenges.test.js',
 ];
 
 const MUTATIONS = [
@@ -107,6 +109,32 @@ const MUTATIONS = [
     file: 'src/services/questionService.js',
     find: '      if (wanted.has(topic.id)) tags.push(...topic.tags);',
     replace: '      tags.push(...topic.tags);',
+  },
+  {
+    // Exams saved their answers under a name nobody read, and every suite stayed green.
+    name: 'exam history shape (save answers where get_weak_areas does not look)',
+    file: 'src/routes/exam.js',
+    find: '      results: questionResults.map(r => ({',
+    replace: '      answers: questionResults.map(r => ({',
+  },
+  {
+    name: 'quiz history (never save a submitted quiz)',
+    file: 'src/routes/quiz.js',
+    find: "    saveResult('quiz', resultFile);",
+    replace: '',
+  },
+  {
+    name: 'exam pool (leave chapter 17 out of every domain again)',
+    file: 'src/routes/exam.js',
+    find: 'chapters: [9, 13, 14, 17],',
+    replace: 'chapters: [9, 13, 14],',
+  },
+  {
+    // The page would still look right, and would mark a correct guess wrong.
+    name: 'challenge verdict (read a failed tool call as a normal result)',
+    file: 'public/js/lab-challenges.js',
+    find: "return message.result.isError === true ? 'toolError' : 'result';",
+    replace: "return 'result';",
   },
 ];
 

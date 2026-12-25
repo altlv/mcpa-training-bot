@@ -38,7 +38,7 @@
           "text": "Strip the requestState before displaying the request, to avoid leaking state"
         }
       ],
-      "explanation": "A, B and C are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited.",
+      "explanation": "Naming the requesting server, letting the user review form answers, and showing the full URL before consent are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited.",
       "tags": [
         "elicitation",
         "client-duties"

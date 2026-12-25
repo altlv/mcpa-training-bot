@@ -311,7 +311,7 @@ const App = {
                value="${option.letter}" 
                id="option-${option.letter}">
         <span class="option-letter">${option.letter}</span>
-        <span class="option-text">${option.text}</span>
+        <span class="option-text">${escapeHtml(option.text)}</span>
       </div>
     `).join('');
     
@@ -583,7 +583,7 @@ const App = {
           <span class="result-question-num">Question ${index + 1}</span>
         </div>
         
-        <div class="result-question">${result.question}</div>
+        <div class="result-question">${escapeHtml(result.question)}</div>
         
         <div class="result-answers">
           <span>
@@ -604,7 +604,7 @@ const App = {
           📖 Show explanation
         </div>
         <div class="explanation-content">
-          <p><strong>Explanation:</strong> ${result.explanation}</p>
+          <p><strong>Explanation:</strong> ${escapeHtml(result.explanation)}</p>
           ${!result.isCorrect && result.whyWrong ? `
           <p><strong>Why other options are wrong:</strong></p>
           <ul>
@@ -630,7 +630,7 @@ const App = {
     
     const lookup = (letter) => {
       const opt = options.find(o => o.letter === letter);
-      return opt ? `${letter}) ${opt.text}` : letter;
+      return opt ? `${letter}) ${escapeHtml(opt.text)}` : letter;
     };
     
     if (Array.isArray(answer)) {
@@ -803,13 +803,13 @@ const App = {
     } else {
       const labels = question.options
         .filter(o => correctAnswers.includes(o.letter))
-        .map(o => o.letter + '. ' + o.text).join('<br>');
+        .map(o => o.letter + '. ' + escapeHtml(o.text)).join('<br>');
       modalCorrect.innerHTML = '<strong>Correct answer:</strong> ' + correctAnswers.join(', ') + '<br><small>' + labels + '</small>';
       modalCorrect.classList.remove('hidden');
     }
 
     if (question.explanation) {
-      modalExpl.innerHTML = '<strong>\uD83D\uDCA1</strong> ' + question.explanation;
+      modalExpl.innerHTML = '<strong>\uD83D\uDCA1</strong> ' + escapeHtml(question.explanation);
       modalExpl.classList.remove('hidden');
     } else {
       modalExpl.classList.add('hidden');

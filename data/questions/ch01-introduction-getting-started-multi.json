@@ -80,7 +80,7 @@
           "text": "Resources are model-controlled: the model reads whichever URIs it wants"
         }
       ],
-      "explanation": "Model calls tools, app reads resources, user picks prompts. D and E swap the controlling party; nothing stops a host from adding UI controls, but the spec's interaction model is as in A, B and C.",
+      "explanation": "The model calls tools, the application attaches resources, and the user picks prompts. Calling tools user-controlled or resources model-controlled swaps the controlling party; a host may still add its own UI controls on top.",
       "tags": [
         "primitives",
         "control-model"
@@ -163,7 +163,7 @@
           "text": "One server may be attached to at most one host at a time"
         }
       ],
-      "explanation": "Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. D contradicts the one-to-one rule; E is wrong because a remote server commonly serves clients from many hosts.",
+      "explanation": "Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. A client that multiplexes several servers breaks the one-to-one rule, and a remote server commonly serves clients from many hosts at once.",
       "tags": [
         "participants",
         "cardinality"
@@ -289,7 +289,7 @@
           "text": "Statelessness forbids servers from writing to a database during a tool call"
         }
       ],
-      "explanation": "A, B and C restate the statelessness rules. D is exactly what the spec forbids: servers MUST NOT rely on prior requests on the same connection. E confuses protocol statelessness with application state, which is allowed and referenced by handles.",
+      "explanation": "Per-request _meta, explicit identifiers for state, and not treating a connection as a conversation are the statelessness rules. Caching capabilities from an earlier request is what the spec forbids: servers MUST NOT rely on prior requests on the same connection. Writing to a database is application state, which is allowed and referenced by handles.",
       "tags": [
         "statelessness",
         "changes-2026"

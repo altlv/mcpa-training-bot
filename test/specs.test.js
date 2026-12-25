@@ -7,6 +7,7 @@
  * - Search relevance ranking
  */
 
+require('./support/results-dir');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('http');

@@ -1,4 +1,9 @@
-# MCPA question bank — v2.1 (curated 2026-09-12)
+# MCPA question bank — v2.2 (208 items)
+
+> **v2.2, 2026-12-25:** eight items on pagination and completion joined chapter 3 (`ch3-q9` to
+> `ch3-q14`, `ch3-m4`, `ch3-m5`). Interactions & Execution now holds 60 of 208 items, so the bank no
+> longer mirrors the exam weights exactly. The practice exam still does: it draws a fixed number
+> per domain. The figures below describe v2.1 as it was curated on 2026-09-12.
 
 The 34 files in `data/questions/` were rebuilt from scratch against the MCP
 **2026-07-28** specification and JSON-RPC 2.0, and `data/search-index.json` was rebuilt to
@@ -71,8 +76,8 @@ untouched. The BM25 parameters (`k1` 1.5, `b` 0.75) and the document shape are u
 | `ch01-introduction-getting-started.json` | 1 | MCP Fundamentals | MCP Fundamentals | single-select | 24 |
 | `ch02-architecture-protocol-layers-multi.json` | 2 | Architecture & Protocol Layers | Architecture & Components | multi-select | 3 |
 | `ch02-architecture-protocol-layers.json` | 2 | Architecture & Protocol Layers | Architecture & Components | single-select | 7 |
-| `ch03-server-concepts-multi.json` | 3 | Server Concepts | Interactions & Execution | multi-select | 3 |
-| `ch03-server-concepts.json` | 3 | Server Concepts | Interactions & Execution | single-select | 8 |
+| `ch03-server-concepts-multi.json` | 3 | Server Concepts | Interactions & Execution | multi-select | 5 |
+| `ch03-server-concepts.json` | 3 | Server Concepts | Interactions & Execution | single-select | 14 |
 | `ch04-client-concepts-multi.json` | 4 | Client Concepts | Interactions & Execution | multi-select | 2 |
 | `ch04-client-concepts.json` | 4 | Client Concepts | Interactions & Execution | single-select | 8 |
 | `ch05-building-servers-multi.json` | 5 | Building Servers | Interactions & Execution | multi-select | 2 |

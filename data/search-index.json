@@ -47,7 +47,7 @@
     {
       "id": "ch1-m2",
       "type": "question",
-      "chunk": "Which pairings of primitive and controlling party match MCP's model? (Select all that apply.) Tools are model-controlled: the model selects them, with a human able to deny Prompts are user-controlled: the user explicitly selects them Tools are user-controlled: only an explicit user command may trigger one Resources are application-controlled: the host decides what context to attach Resources are model-controlled: the model reads whichever URIs it wants Model calls tools, app reads resources, user picks prompts. D and E swap the controlling party; nothing stops a host from adding UI controls, but the spec's interaction model is as in A, B and C. primitives control-model",
+      "chunk": "Which pairings of primitive and controlling party match MCP's model? (Select all that apply.) Tools are model-controlled: the model selects them, with a human able to deny Prompts are user-controlled: the user explicitly selects them Tools are user-controlled: only an explicit user command may trigger one Resources are application-controlled: the host decides what context to attach Resources are model-controlled: the model reads whichever URIs it wants The model calls tools, the application attaches resources, and the user picks prompts. Calling tools user-controlled or resources model-controlled swaps the controlling party; a host may still add its own UI controls on top. primitives control-model",
       "meta": {
         "question": "Which pairings of primitive and controlling party match MCP's model? (Select all that apply.)",
         "options": [
@@ -77,7 +77,7 @@
           "B",
           "D"
         ],
-        "explanation": "Model calls tools, app reads resources, user picks prompts. D and E swap the controlling party; nothing stops a host from adding UI controls, but the spec's interaction model is as in A, B and C.",
+        "explanation": "The model calls tools, the application attaches resources, and the user picks prompts. Calling tools user-controlled or resources model-controlled swaps the controlling party; a host may still add its own UI controls on top.",
         "tags": [
           "primitives",
           "control-model"
@@ -130,7 +130,7 @@
     {
       "id": "ch1-m4",
       "type": "question",
-      "chunk": "Which cardinality statements are true of MCP participants? (Select all that apply.) One client communicates with exactly one server One host can manage many clients One client can multiplex connections to several servers One remote server can serve many clients One server may be attached to at most one host at a time Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. D contradicts the one-to-one rule; E is wrong because a remote server commonly serves clients from many hosts. participants cardinality",
+      "chunk": "Which cardinality statements are true of MCP participants? (Select all that apply.) One client communicates with exactly one server One host can manage many clients One client can multiplex connections to several servers One remote server can serve many clients One server may be attached to at most one host at a time Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. A client that multiplexes several servers breaks the one-to-one rule, and a remote server commonly serves clients from many hosts at once. participants cardinality",
       "meta": {
         "question": "Which cardinality statements are true of MCP participants? (Select all that apply.)",
         "options": [
@@ -160,7 +160,7 @@
           "B",
           "D"
         ],
-        "explanation": "Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. D contradicts the one-to-one rule; E is wrong because a remote server commonly serves clients from many hosts.",
+        "explanation": "Host to clients is one to many, client to server is strictly one to one, and a remote server can serve many clients. A client that multiplexes several servers breaks the one-to-one rule, and a remote server commonly serves clients from many hosts at once.",
         "tags": [
           "participants",
           "cardinality"
@@ -256,7 +256,7 @@
     {
       "id": "ch1-m7",
       "type": "question",
-      "chunk": "Which statements about the 2026-07-28 stateless model are correct? (Select all that apply.) A server must not treat connection or process identity as a conversation State that spans requests must be referenced by an explicit identifier the client passes Every request carries its protocol version and client capabilities in _meta Servers may cache a client's capabilities from its first request on a connection Statelessness forbids servers from writing to a database during a tool call A, B and C restate the statelessness rules. D is exactly what the spec forbids: servers MUST NOT rely on prior requests on the same connection. E confuses protocol statelessness with application state, which is allowed and referenced by handles. statelessness changes-2026",
+      "chunk": "Which statements about the 2026-07-28 stateless model are correct? (Select all that apply.) A server must not treat connection or process identity as a conversation State that spans requests must be referenced by an explicit identifier the client passes Every request carries its protocol version and client capabilities in _meta Servers may cache a client's capabilities from its first request on a connection Statelessness forbids servers from writing to a database during a tool call Per-request _meta, explicit identifiers for state, and not treating a connection as a conversation are the statelessness rules. Caching capabilities from an earlier request is what the spec forbids: servers MUST NOT rely on prior requests on the same connection. Writing to a database is application state, which is allowed and referenced by handles. statelessness changes-2026",
       "meta": {
         "question": "Which statements about the 2026-07-28 stateless model are correct? (Select all that apply.)",
         "options": [
@@ -286,7 +286,7 @@
           "B",
           "C"
         ],
-        "explanation": "A, B and C restate the statelessness rules. D is exactly what the spec forbids: servers MUST NOT rely on prior requests on the same connection. E confuses protocol statelessness with application state, which is allowed and referenced by handles.",
+        "explanation": "Per-request _meta, explicit identifiers for state, and not treating a connection as a conversation are the statelessness rules. Caching capabilities from an earlier request is what the spec forbids: servers MUST NOT rely on prior requests on the same connection. Writing to a database is application state, which is allowed and referenced by handles.",
         "tags": [
           "statelessness",
           "changes-2026"
@@ -340,7 +340,7 @@
     {
       "id": "ch1-q1",
       "type": "question",
-      "chunk": "Your company runs 5 AI applications that each need access to the same 8 internal systems. What does adopting MCP change about the number of integrations you build and maintain? 40 bespoke connectors become 13 implementations: one client per app, one server per system The count is unchanged, but each connector becomes smaller because MCP handles transport 40 bespoke connectors become 8, because each app reuses the same connector code 40 bespoke connectors become 5, because one server can front all 8 systems MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code (B) or fronting several systems behind one server (D) are implementation choices, not what the protocol changes. mcp-basics integration-problem",
+      "chunk": "Your company runs 5 AI applications that each need access to the same 8 internal systems. What does adopting MCP change about the number of integrations you build and maintain? 40 bespoke connectors become 13 implementations: one client per app, one server per system The count is unchanged, but each connector becomes smaller because MCP handles transport 40 bespoke connectors become 8, because each app reuses the same connector code 40 bespoke connectors become 5, because one server can front all 8 systems MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code or fronting several systems behind one server are implementation choices, not what the protocol changes. mcp-basics integration-problem",
       "meta": {
         "question": "Your company runs 5 AI applications that each need access to the same 8 internal systems. What does adopting MCP change about the number of integrations you build and maintain?",
         "options": [
@@ -362,7 +362,7 @@
           }
         ],
         "answer": "A",
-        "explanation": "MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code (B) or fronting several systems behind one server (D) are implementation choices, not what the protocol changes.",
+        "explanation": "MCP turns an M x N integration problem into M + N: each application ships one MCP client, each system one MCP server, and any client can talk to any server. Reusing connector code or fronting several systems behind one server are implementation choices, not what the protocol changes.",
         "tags": [
           "mcp-basics",
           "integration-problem"
@@ -1156,7 +1156,7 @@
     {
       "id": "ch2-m1",
       "type": "question",
-      "chunk": "Which responsibilities does the specification assign to the client? (Select all that apply.) Deciding which tools the model is allowed to see Attaching the protocol version and capabilities to every request Maintaining security boundaries between servers Storing the user's OAuth refresh tokens for all connected servers Communicating with exactly one server The architecture page lists exactly A, B, C (plus routing messages and managing subscriptions) for clients. Deciding what the model sees and holding credentials are host concerns. roles responsibilities",
+      "chunk": "Which responsibilities does the specification assign to the client? (Select all that apply.) Deciding which tools the model is allowed to see Attaching the protocol version and capabilities to every request Maintaining security boundaries between servers Storing the user's OAuth refresh tokens for all connected servers Communicating with exactly one server The architecture page assigns clients exactly one server each, per-request version and capabilities, and the security boundary between servers, plus routing messages and managing subscriptions. Deciding what the model sees and holding credentials are host concerns. roles responsibilities",
       "meta": {
         "question": "Which responsibilities does the specification assign to the client? (Select all that apply.)",
         "options": [
@@ -1186,7 +1186,7 @@
           "C",
           "E"
         ],
-        "explanation": "The architecture page lists exactly A, B, C (plus routing messages and managing subscriptions) for clients. Deciding what the model sees and holding credentials are host concerns.",
+        "explanation": "The architecture page assigns clients exactly one server each, per-request version and capabilities, and the security boundary between servers, plus routing messages and managing subscriptions. Deciding what the model sees and holding credentials are host concerns.",
         "tags": [
           "roles",
           "responsibilities"
@@ -1520,7 +1520,7 @@
     {
       "id": "ch3-m1",
       "type": "question",
-      "chunk": "Which statements about subscriptions/listen are correct? (Select all that apply.) A graceful server shutdown simply drops the stream without a response The first message on the stream is notifications/subscriptions/acknowledged It replaces resources/subscribe, which remains available for single-resource watches The acknowledgment lists only the notification types the server agreed to honour The subscriptionId in each notification equals the JSON-RPC id of the listen request A, B and C are the mechanics. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist, and a graceful close sends the listen request's own result before closing: a drop without that result signals an unexpected disconnect. subscriptions",
+      "chunk": "Which statements about subscriptions/listen are correct? (Select all that apply.) A graceful server shutdown simply drops the stream without a response The first message on the stream is notifications/subscriptions/acknowledged It replaces resources/subscribe, which remains available for single-resource watches The acknowledgment lists only the notification types the server agreed to honour The subscriptionId in each notification equals the JSON-RPC id of the listen request The acknowledgment comes first, lists only what the server agreed to honour, and every notification carries the listen request's id. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist. On a graceful close the server SHOULD answer the listen request before closing: a drop without that result signals an unexpected disconnect. subscriptions",
       "meta": {
         "question": "Which statements about subscriptions/listen are correct? (Select all that apply.)",
         "options": [
@@ -1550,7 +1550,7 @@
           "D",
           "E"
         ],
-        "explanation": "A, B and C are the mechanics. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist, and a graceful close sends the listen request's own result before closing: a drop without that result signals an unexpected disconnect.",
+        "explanation": "The acknowledgment comes first, lists only what the server agreed to honour, and every notification carries the listen request's id. subscriptions/listen fully replaces resources/subscribe and resources/unsubscribe, which no longer exist. On a graceful close the server SHOULD answer the listen request before closing: a drop without that result signals an unexpected disconnect.",
         "tags": [
           "subscriptions"
         ],
@@ -1637,6 +1637,91 @@
         "tags": [
           "tools",
           "state-handles"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": true
+      }
+    },
+    {
+      "id": "ch3-m4",
+      "type": "question",
+      "chunk": "Which statements about paginated lists in 2026-07-28 are correct? (Select all that apply.) Prompts, tools, resources and resource templates can all be listed in pages A client may decode a cursor to jump straight to a page further on An invalid cursor should be answered with -32602 Invalid params Every page of one list must carry the same cacheScope as the first The pages together are guaranteed to be one consistent snapshot All four list methods support pagination, an invalid cursor SHOULD produce -32602, and servers MUST use one cacheScope across the pages of a request, although ttlMs may differ. Cursors are opaque and must not be parsed. If data changes between fetches, a client may see duplicates or gaps. pagination cursors caching",
+      "meta": {
+        "question": "Which statements about paginated lists in 2026-07-28 are correct? (Select all that apply.)",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Prompts, tools, resources and resource templates can all be listed in pages"
+          },
+          {
+            "letter": "B",
+            "text": "A client may decode a cursor to jump straight to a page further on"
+          },
+          {
+            "letter": "C",
+            "text": "An invalid cursor should be answered with -32602 Invalid params"
+          },
+          {
+            "letter": "D",
+            "text": "Every page of one list must carry the same cacheScope as the first"
+          },
+          {
+            "letter": "E",
+            "text": "The pages together are guaranteed to be one consistent snapshot"
+          }
+        ],
+        "answer": [
+          "A",
+          "C",
+          "D"
+        ],
+        "explanation": "All four list methods support pagination, an invalid cursor SHOULD produce -32602, and servers MUST use one cacheScope across the pages of a request, although ttlMs may differ. Cursors are opaque and must not be parsed. If data changes between fetches, a client may see duplicates or gaps.",
+        "tags": [
+          "pagination",
+          "cursors",
+          "caching"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": true
+      }
+    },
+    {
+      "id": "ch3-m5",
+      "type": "question",
+      "chunk": "Your server offers argument completion. Which statements about it are correct? (Select all that apply.) One response may carry several hundred values if they are ranked Clients should debounce requests while the user is still typing Servers must validate completion inputs and rate limit the requests A server without the capability answers with isError: true A true hasMore tells the client that further matches exist Debouncing is a client SHOULD, while input validation and rate limiting are MUSTs, because suggestions can leak data the user may not see. A response holds at most 100 values, with hasMore and an optional total for the rest. An unsupported method is a protocol error, -32601; isError belongs to tool results. completion rate-limiting",
+      "meta": {
+        "question": "Your server offers argument completion. Which statements about it are correct? (Select all that apply.)",
+        "options": [
+          {
+            "letter": "A",
+            "text": "One response may carry several hundred values if they are ranked"
+          },
+          {
+            "letter": "B",
+            "text": "Clients should debounce requests while the user is still typing"
+          },
+          {
+            "letter": "C",
+            "text": "Servers must validate completion inputs and rate limit the requests"
+          },
+          {
+            "letter": "D",
+            "text": "A server without the capability answers with isError: true"
+          },
+          {
+            "letter": "E",
+            "text": "A true hasMore tells the client that further matches exist"
+          }
+        ],
+        "answer": [
+          "B",
+          "C",
+          "E"
+        ],
+        "explanation": "Debouncing is a client SHOULD, while input validation and rate limiting are MUSTs, because suggestions can leak data the user may not see. A response holds at most 100 values, with hasMore and an optional total for the rest. An unsupported method is a protocol error, -32601; isError belongs to tool results.",
+        "tags": [
+          "completion",
+          "rate-limiting"
         ],
         "chapter": "ch03-server-concepts",
         "multi": true
@@ -1917,9 +2002,215 @@
       }
     },
     {
+      "id": "ch3-q9",
+      "type": "question",
+      "chunk": "A tools/list response arrives with nextCursor set to an empty string. What should the client do? Stop, because an empty cursor marks the last page of the list Send tools/list again with that empty string as the cursor Start again from the first page, because the cursor is damaged Reject the response, because a cursor may never be empty Only a missing nextCursor ends the list. A cursor is opaque, and an empty string is a valid one, so clients MUST NOT treat it as the end of results. A check such as \"if (nextCursor)\" silently loses every page after this one. pagination cursors",
+      "meta": {
+        "question": "A tools/list response arrives with nextCursor set to an empty string. What should the client do?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Stop, because an empty cursor marks the last page of the list"
+          },
+          {
+            "letter": "B",
+            "text": "Send tools/list again with that empty string as the cursor"
+          },
+          {
+            "letter": "C",
+            "text": "Start again from the first page, because the cursor is damaged"
+          },
+          {
+            "letter": "D",
+            "text": "Reject the response, because a cursor may never be empty"
+          }
+        ],
+        "answer": "B",
+        "explanation": "Only a missing nextCursor ends the list. A cursor is opaque, and an empty string is a valid one, so clients MUST NOT treat it as the end of results. A check such as \"if (nextCursor)\" silently loses every page after this one.",
+        "tags": [
+          "pagination",
+          "cursors"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
+      "id": "ch3-q10",
+      "type": "question",
+      "chunk": "Your interface shows 50 tools per screen. How does your client ask an MCP server for pages of exactly 50? Set params.limit to 50 on each of its list requests Declare a page size of 50 in its clientCapabilities Write the page size into the cursor before returning it It cannot: the server alone decides how large a page is Page size is determined by the server, and clients MUST NOT assume a fixed one. The only paging parameter is cursor, which clients must not parse or modify. To show 50 at a time, collect pages and split them in your own interface. pagination cursors",
+      "meta": {
+        "question": "Your interface shows 50 tools per screen. How does your client ask an MCP server for pages of exactly 50?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Set params.limit to 50 on each of its list requests"
+          },
+          {
+            "letter": "B",
+            "text": "Declare a page size of 50 in its clientCapabilities"
+          },
+          {
+            "letter": "C",
+            "text": "Write the page size into the cursor before returning it"
+          },
+          {
+            "letter": "D",
+            "text": "It cannot: the server alone decides how large a page is"
+          }
+        ],
+        "answer": "D",
+        "explanation": "Page size is determined by the server, and clients MUST NOT assume a fixed one. The only paging parameter is cursor, which clients must not parse or modify. To show 50 at a time, collect pages and split them in your own interface.",
+        "tags": [
+          "pagination",
+          "cursors"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
+      "id": "ch3-q11",
+      "type": "question",
+      "chunk": "You cached four pages of resources/list. Page 3 expires, and fetching it again with its old cursor returns an error. What does the spec recommend? Discard all the cached pages and fetch the list again from the start Keep the other three pages and show a gap where the third one was Send the same cursor under new request ids until it is accepted again Work out a fresh cursor for the page from the ones on either side of it When a previously valid cursor is refused, clients SHOULD discard all cached pages and re-fetch from the beginning. Pages carry no consistency guarantee between them, so the ones you kept may no longer line up, and a cursor is opaque, so a new one cannot be worked out. pagination cursors caching",
+      "meta": {
+        "question": "You cached four pages of resources/list. Page 3 expires, and fetching it again with its old cursor returns an error. What does the spec recommend?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Discard all the cached pages and fetch the list again from the start"
+          },
+          {
+            "letter": "B",
+            "text": "Keep the other three pages and show a gap where the third one was"
+          },
+          {
+            "letter": "C",
+            "text": "Send the same cursor under new request ids until it is accepted again"
+          },
+          {
+            "letter": "D",
+            "text": "Work out a fresh cursor for the page from the ones on either side of it"
+          }
+        ],
+        "answer": "A",
+        "explanation": "When a previously valid cursor is refused, clients SHOULD discard all cached pages and re-fetch from the beginning. Pages carry no consistency guarantee between them, so the ones you kept may no longer line up, and a cursor is opaque, so a new one cannot be worked out.",
+        "tags": [
+          "pagination",
+          "cursors",
+          "caching"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
+      "id": "ch3-q12",
+      "type": "question",
+      "chunk": "You want users to see suggestions while they fill in an argument of your prompt. What does your server have to do? Add an enum to the inputSchema that the prompt definition declares Push a notification with new suggestions after each key the user presses Declare the completions capability and answer completion/complete List every suggestion next to the argument in the prompts/list result Servers that support completion MUST declare the completions capability, and clients then send completion/complete. Without it, the expected answer to that method is -32601. Prompts have a list of arguments, not an inputSchema, and suggestions are requested by the client, never pushed. completion prompts",
+      "meta": {
+        "question": "You want users to see suggestions while they fill in an argument of your prompt. What does your server have to do?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Add an enum to the inputSchema that the prompt definition declares"
+          },
+          {
+            "letter": "B",
+            "text": "Push a notification with new suggestions after each key the user presses"
+          },
+          {
+            "letter": "C",
+            "text": "Declare the completions capability and answer completion/complete"
+          },
+          {
+            "letter": "D",
+            "text": "List every suggestion next to the argument in the prompts/list result"
+          }
+        ],
+        "answer": "C",
+        "explanation": "Servers that support completion MUST declare the completions capability, and clients then send completion/complete. Without it, the expected answer to that method is -32601. Prompts have a list of arguments, not an inputSchema, and suggestions are requested by the client, never pushed.",
+        "tags": [
+          "completion",
+          "prompts"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
+      "id": "ch3-q13",
+      "type": "question",
+      "chunk": "Which values can a client ask a server to autocomplete through completion/complete? Arguments of tools, before the model calls them Arguments of prompts and of resource templates Fields of a form that the server elicits Any string parameter of any MCP request There are two reference types: ref/prompt names a prompt, and ref/resource gives a resource URI or URI template. Tool arguments are written by the model, and elicitation forms describe their own fields, so neither has a reference type. completion resource-templates",
+      "meta": {
+        "question": "Which values can a client ask a server to autocomplete through completion/complete?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "Arguments of tools, before the model calls them"
+          },
+          {
+            "letter": "B",
+            "text": "Arguments of prompts and of resource templates"
+          },
+          {
+            "letter": "C",
+            "text": "Fields of a form that the server elicits"
+          },
+          {
+            "letter": "D",
+            "text": "Any string parameter of any MCP request"
+          }
+        ],
+        "answer": "B",
+        "explanation": "There are two reference types: ref/prompt names a prompt, and ref/resource gives a resource URI or URI template. Tool arguments are written by the model, and elicitation forms describe their own fields, so neither has a reference type.",
+        "tags": [
+          "completion",
+          "resource-templates"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
+      "id": "ch3-q14",
+      "type": "question",
+      "chunk": "A prompt takes a language and a framework. The user has chosen python and types \"fla\" for the framework. How does the server know to suggest Flask? It remembers the language from the earlier completion request on this connection It asks the user to confirm the language through elicitation before it answers The client joins both values into argument.value, separated by a comma The client sends the chosen language along in context.arguments With several arguments, clients should include the already resolved ones in context.arguments. MCP is stateless, so the server must not rely on an earlier request from the same connection, and argument holds only the one name and value being completed. completion prompts statelessness",
+      "meta": {
+        "question": "A prompt takes a language and a framework. The user has chosen python and types \"fla\" for the framework. How does the server know to suggest Flask?",
+        "options": [
+          {
+            "letter": "A",
+            "text": "It remembers the language from the earlier completion request on this connection"
+          },
+          {
+            "letter": "B",
+            "text": "It asks the user to confirm the language through elicitation before it answers"
+          },
+          {
+            "letter": "C",
+            "text": "The client joins both values into argument.value, separated by a comma"
+          },
+          {
+            "letter": "D",
+            "text": "The client sends the chosen language along in context.arguments"
+          }
+        ],
+        "answer": "D",
+        "explanation": "With several arguments, clients should include the already resolved ones in context.arguments. MCP is stateless, so the server must not rely on an earlier request from the same connection, and argument holds only the one name and value being completed.",
+        "tags": [
+          "completion",
+          "prompts",
+          "statelessness"
+        ],
+        "chapter": "ch03-server-concepts",
+        "multi": false
+      }
+    },
+    {
       "id": "ch4-m1",
       "type": "question",
-      "chunk": "Which client behaviours does the elicitation spec require? (Select all that apply.) Let the user review and modify form responses before they are sent Make clear which server is requesting the information Pre-fetch the URL to check it is reachable before showing it to the user Show the full URL and get explicit consent before opening a URL-mode link Strip the requestState before displaying the request, to avoid leaking state A, B and C are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited. elicitation client-duties",
+      "chunk": "Which client behaviours does the elicitation spec require? (Select all that apply.) Let the user review and modify form responses before they are sent Make clear which server is requesting the information Pre-fetch the URL to check it is reachable before showing it to the user Show the full URL and get explicit consent before opening a URL-mode link Strip the requestState before displaying the request, to avoid leaking state Naming the requesting server, letting the user review form answers, and showing the full URL before consent are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited. elicitation client-duties",
       "meta": {
         "question": "Which client behaviours does the elicitation spec require? (Select all that apply.)",
         "options": [
@@ -1949,7 +2240,7 @@
           "B",
           "D"
         ],
-        "explanation": "A, B and C are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited.",
+        "explanation": "Naming the requesting server, letting the user review form answers, and showing the full URL before consent are MUSTs for clients. Clients MUST NOT automatically pre-fetch the URL or any of its metadata, and requestState is simply echoed back untouched rather than displayed or edited.",
         "tags": [
           "elicitation",
           "client-duties"
@@ -2318,7 +2609,7 @@
     {
       "id": "ch5-m2",
       "type": "question",
-      "chunk": "Which server behaviours are required when using MRTR? (Select all that apply.) Reject a retry whose inputResponses contain unrecognised extra fields Assume the client will always retry, and hold resources open until it does Include at least one of inputRequests or requestState in every InputRequiredResult Send a new InputRequiredResult, not an error, when the retry is still missing information Use only ElicitRequest, CreateMessageRequest or ListRootsRequest inside inputRequests A and B are MUSTs and C is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it. mrtr server-duties",
+      "chunk": "Which server behaviours are required when using MRTR? (Select all that apply.) Reject a retry whose inputResponses contain unrecognised extra fields Assume the client will always retry, and hold resources open until it does Include at least one of inputRequests or requestState in every InputRequiredResult Send a new InputRequiredResult, not an error, when the retry is still missing information Use only ElicitRequest, CreateMessageRequest or ListRootsRequest inside inputRequests Including inputRequests or requestState, and using only the three allowed request types, are MUSTs; asking again instead of returning an error is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it. mrtr server-duties",
       "meta": {
         "question": "Which server behaviours are required when using MRTR? (Select all that apply.)",
         "options": [
@@ -2348,7 +2639,7 @@
           "D",
           "E"
         ],
-        "explanation": "A and B are MUSTs and C is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it.",
+        "explanation": "Including inputRequests or requestState, and using only the three allowed request types, are MUSTs; asking again instead of returning an error is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it.",
         "tags": [
           "mrtr",
           "server-duties"
@@ -2666,7 +2957,7 @@
     {
       "id": "ch6-m1",
       "type": "question",
-      "chunk": "Which client-side practices does the guidance endorse? (Select all that apply.) Validate tool results against outputSchema before passing them to the model Trust readOnlyHint annotations to decide which calls can skip confirmation Follow $ref URLs in tool schemas so validation is always complete Apply timeouts to tool calls and log usage for audit Show the user a tool's inputs before sending the call A, B and C are the client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent. client-best-practices",
+      "chunk": "Which client-side practices does the guidance endorse? (Select all that apply.) Validate tool results against outputSchema before passing them to the model Trust readOnlyHint annotations to decide which calls can skip confirmation Follow $ref URLs in tool schemas so validation is always complete Apply timeouts to tool calls and log usage for audit Show the user a tool's inputs before sending the call Showing inputs, validating results against outputSchema, and applying timeouts with usage logging are client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent. client-best-practices",
       "meta": {
         "question": "Which client-side practices does the guidance endorse? (Select all that apply.)",
         "options": [
@@ -2696,7 +2987,7 @@
           "D",
           "E"
         ],
-        "explanation": "A, B and C are the client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent.",
+        "explanation": "Showing inputs, validating results against outputSchema, and applying timeouts with usage logging are client SHOULDs in the tools spec. Implementations MUST NOT automatically dereference network $refs, and annotations are untrusted unless the server is trusted, so they cannot by themselves justify skipping consent.",
         "tags": [
           "client-best-practices"
         ],
@@ -3071,7 +3362,7 @@
     {
       "id": "ch7-m2",
       "type": "question",
-      "chunk": "Which requirements does the authorization spec place on discovery? (Select all that apply.) Clients MUST support both metadata discovery mechanisms MCP servers MUST host their own authorization server at the same origin Authorization servers MUST provide RFC 8414 metadata, OIDC Discovery, or both Clients MUST cache the discovery documents for the lifetime of the token MCP servers MUST implement OAuth 2.0 Protected Resource Metadata (RFC 9728) A, B and C are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity. oauth discovery",
+      "chunk": "Which requirements does the authorization spec place on discovery? (Select all that apply.) Clients MUST support both metadata discovery mechanisms MCP servers MUST host their own authorization server at the same origin Authorization servers MUST provide RFC 8414 metadata, OIDC Discovery, or both Clients MUST cache the discovery documents for the lifetime of the token MCP servers MUST implement OAuth 2.0 Protected Resource Metadata (RFC 9728) Protected Resource Metadata on the server, at least one metadata mechanism on the authorization server, and client support for both mechanisms are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity. oauth discovery",
       "meta": {
         "question": "Which requirements does the authorization spec place on discovery? (Select all that apply.)",
         "options": [
@@ -3101,7 +3392,7 @@
           "C",
           "E"
         ],
-        "explanation": "A, B and C are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity.",
+        "explanation": "Protected Resource Metadata on the server, at least one metadata mechanism on the authorization server, and client support for both mechanisms are explicit requirements. Caching policy is not mandated, and the authorization server may be hosted with the resource server or be an entirely separate entity.",
         "tags": [
           "oauth",
           "discovery"
@@ -3649,7 +3940,7 @@
     {
       "id": "ch8-m3",
       "type": "question",
-      "chunk": "Which of these are listed as common scope-design mistakes? (Select all that apply.) Emitting all scopes needed for one operation in a single challenge Trusting the scopes in a token without server-side authorization logic Publishing every possible scope in scopes_supported Using wildcard or omnibus scopes such as * or full-access Letting the authorization server issue a subset of the requested scopes A, B and C are mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and down-scoping tolerance, where the AS grants a subset, is also recommended. scopes least-privilege",
+      "chunk": "Which of these are listed as common scope-design mistakes? (Select all that apply.) Emitting all scopes needed for one operation in a single challenge Trusting the scopes in a token without server-side authorization logic Publishing every possible scope in scopes_supported Using wildcard or omnibus scopes such as * or full-access Letting the authorization server issue a subset of the requested scopes Publishing every scope, wildcard scopes, and trusting token scopes without server-side checks are the listed mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and so is down-scoping tolerance, where the authorization server grants a subset. scopes least-privilege",
       "meta": {
         "question": "Which of these are listed as common scope-design mistakes? (Select all that apply.)",
         "options": [
@@ -3679,7 +3970,7 @@
           "C",
           "D"
         ],
-        "explanation": "A, B and C are mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and down-scoping tolerance, where the AS grants a subset, is also recommended.",
+        "explanation": "Publishing every scope, wildcard scopes, and trusting token scopes without server-side checks are the listed mistakes. Emitting all scopes for the current operation in one challenge is explicitly recommended over incremental challenges, and so is down-scoping tolerance, where the authorization server grants a subset.",
         "tags": [
           "scopes",
           "least-privilege"
@@ -4027,7 +4318,7 @@
     {
       "id": "ch9-m1",
       "type": "question",
-      "chunk": "Which statements about the MCP Inspector are correct? (Select all that apply.) A server that passes Inspector checks is proven conformant for any host It can run as a web app, a CLI or a TUI, with the web client as the default Passing both --catalog and --config is rejected by all three clients The CLI can hold a subscriptions/listen stream open between invocations The web UI listens on port 6274 and protects its API with a session token A, B and C are documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open. inspector usage",
+      "chunk": "Which statements about the MCP Inspector are correct? (Select all that apply.) A server that passes Inspector checks is proven conformant for any host It can run as a web app, a CLI or a TUI, with the web client as the default Passing both --catalog and --config is rejected by all three clients The CLI can hold a subscriptions/listen stream open between invocations The web UI listens on port 6274 and protects its API with a session token The three client forms, the session-token-protected web UI on 6274, and rejecting --catalog together with --config are all documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open. inspector usage",
       "meta": {
         "question": "Which statements about the MCP Inspector are correct? (Select all that apply.)",
         "options": [
@@ -4057,7 +4348,7 @@
           "C",
           "E"
         ],
-        "explanation": "A, B and C are documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open.",
+        "explanation": "The three client forms, the session-token-protected web UI on 6274, and rejecting --catalog together with --config are all documented. Passing the Inspector narrows the fault domain but does not prove every host integration detail, and stream- or session-only methods are rejected by the CLI because a process that exits cannot hold a stream open.",
         "tags": [
           "inspector",
           "usage"
@@ -4180,9 +4471,9 @@
     {
       "id": "ch9-q3",
       "type": "question",
-      "chunk": "Why must the Inspector's OAuth callback URL stay on loopback, and what is the default? The authorization server requires a registered public URL; default https://localhost:6276 The code arrives over plaintext http, so only loopback is accepted; default port 6276 Browsers block cross-origin redirects, so only localhost works; default port 6274 It need not be loopback: --callback-url accepts any host reachable by the browser The local callback listener receives the authorization code over plaintext http, so any non-loopback host is rejected and there is no flag to override it. The default is http://127.0.0.1:6276/oauth/callback; 6274 is the web UI port. inspector oauth",
+      "chunk": "Why must the Inspector CLI's OAuth callback URL stay on loopback, and what is the default? The authorization server requires a registered public URL; default https://localhost:6276 The code arrives over plaintext http, so only loopback is accepted; default port 6276 Browsers block cross-origin redirects, so only localhost works; default port 6274 It need not be loopback: --callback-url accepts any host reachable by the browser The CLI and TUI listener receives the authorization code over plaintext http, so any non-loopback host is rejected and no flag overrides that; --callback-url can only pick another loopback address. The default is http://127.0.0.1:6276/oauth/callback. The web client instead uses its own origin, by default port 6274. inspector oauth",
       "meta": {
-        "question": "Why must the Inspector's OAuth callback URL stay on loopback, and what is the default?",
+        "question": "Why must the Inspector CLI's OAuth callback URL stay on loopback, and what is the default?",
         "options": [
           {
             "letter": "A",
@@ -4202,7 +4493,7 @@
           }
         ],
         "answer": "B",
-        "explanation": "The local callback listener receives the authorization code over plaintext http, so any non-loopback host is rejected and there is no flag to override it. The default is http://127.0.0.1:6276/oauth/callback; 6274 is the web UI port.",
+        "explanation": "The CLI and TUI listener receives the authorization code over plaintext http, so any non-loopback host is rejected and no flag overrides that; --callback-url can only pick another loopback address. The default is http://127.0.0.1:6276/oauth/callback. The web client instead uses its own origin, by default port 6274.",
         "tags": [
           "inspector",
           "oauth"
@@ -4248,21 +4539,21 @@
     {
       "id": "ch9-q5",
       "type": "question",
-      "chunk": "A fresh catalog is created by the CLI and by the web client. How do the two differ? The CLI seeds two sample servers; the web client starts empty so nothing is created silently Both seed the same two sample servers, so sessions are reproducible The web client seeds two sample servers; the CLI and TUI seed an empty mcpServers object Neither seeds anything: seeding only happens when --seed is passed Seeding happens only when the file does not exist. The web backend seeds a filesystem and an everything server so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }. inspector seeding",
+      "chunk": "A fresh catalog is created by the CLI and by the web client. How do the two differ? The CLI seeds three sample servers; the web client starts empty so nothing is created silently Both seed the same three sample servers, so sessions are reproducible The web client seeds three sample servers; the CLI and TUI seed an empty mcpServers object Neither seeds anything: seeding only happens when --seed is passed Seeding happens only when the file does not exist. The web backend seeds three servers (filesystem, everything and the hosted example server) so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }. inspector seeding",
       "meta": {
         "question": "A fresh catalog is created by the CLI and by the web client. How do the two differ?",
         "options": [
           {
             "letter": "A",
-            "text": "The CLI seeds two sample servers; the web client starts empty so nothing is created silently"
+            "text": "The CLI seeds three sample servers; the web client starts empty so nothing is created silently"
           },
           {
             "letter": "B",
-            "text": "Both seed the same two sample servers, so sessions are reproducible"
+            "text": "Both seed the same three sample servers, so sessions are reproducible"
           },
           {
             "letter": "C",
-            "text": "The web client seeds two sample servers; the CLI and TUI seed an empty mcpServers object"
+            "text": "The web client seeds three sample servers; the CLI and TUI seed an empty mcpServers object"
           },
           {
             "letter": "D",
@@ -4270,7 +4561,7 @@
           }
         ],
         "answer": "C",
-        "explanation": "Seeding happens only when the file does not exist. The web backend seeds a filesystem and an everything server so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }.",
+        "explanation": "Seeding happens only when the file does not exist. The web backend seeds three servers (filesystem, everything and the hosted example server) so a first launch has something to connect to, while the CLI and TUI, being non-interactive or list-driven, seed { \"mcpServers\": {} }.",
         "tags": [
           "inspector",
           "seeding"
@@ -4384,7 +4675,7 @@
     {
       "id": "ch10-m1",
       "type": "question",
-      "chunk": "A stdio server is producing parse errors at the client. Which causes are plausible? (Select all that apply.) The client sent two requests before reading the first response A JSON message contains an embedded newline A log line is emitted with print() instead of to stderr A library writes a progress bar to stdout The server writes its responses to stderr instead of stdout stdout is protocol-only and messages are newline-delimited with no embedded newlines, so A, B and C corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id. debugging stdio",
+      "chunk": "A stdio server is producing parse errors at the client. Which causes are plausible? (Select all that apply.) The client sent two requests before reading the first response A JSON message contains an embedded newline A log line is emitted with print() instead of to stderr A library writes a progress bar to stdout The server writes its responses to stderr instead of stdout stdout is protocol-only and messages are newline-delimited, so an embedded newline, a stray print() or a progress bar all corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id. debugging stdio",
       "meta": {
         "question": "A stdio server is producing parse errors at the client. Which causes are plausible? (Select all that apply.)",
         "options": [
@@ -4414,7 +4705,7 @@
           "C",
           "D"
         ],
-        "explanation": "stdout is protocol-only and messages are newline-delimited with no embedded newlines, so A, B and C corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id.",
+        "explanation": "stdout is protocol-only and messages are newline-delimited, so an embedded newline, a stray print() or a progress bar all corrupt framing. Writing responses to stderr produces silence, not parse errors, and interleaved requests are normal: correlation is by id.",
         "tags": [
           "debugging",
           "stdio"
@@ -4468,7 +4759,7 @@
     {
       "id": "ch10-m3",
       "type": "question",
-      "chunk": "Which client-visible outcomes point at a header or metadata problem rather than a tool bug? (Select all that apply.) 400 with -32020 after a gateway rewrote Mcp-Name 400 with -32602 when _meta lacks protocolVersion 200 with isError: true after the tool's upstream API failed 404 with -32601 after calling a method the server does not implement 400 with -32022 listing the server's supported versions A, B and C are all metadata or header validation failures, and all are 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong. debugging http-status",
+      "chunk": "Which client-visible outcomes point at a header or metadata problem rather than a tool bug? (Select all that apply.) 400 with -32020 after a gateway rewrote Mcp-Name 400 with -32602 when _meta lacks protocolVersion 200 with isError: true after the tool's upstream API failed 404 with -32601 after calling a method the server does not implement 400 with -32022 listing the server's supported versions A header that disagrees with the body (-32020), a missing required _meta field (-32602) and an unsupported version (-32022) are all metadata failures, and all are HTTP 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong. debugging http-status",
       "meta": {
         "question": "Which client-visible outcomes point at a header or metadata problem rather than a tool bug? (Select all that apply.)",
         "options": [
@@ -4498,7 +4789,7 @@
           "B",
           "E"
         ],
-        "explanation": "A, B and C are all metadata or header validation failures, and all are 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong.",
+        "explanation": "A header that disagrees with the body (-32020), a missing required _meta field (-32602) and an unsupported version (-32022) are all metadata failures, and all are HTTP 400. A tool result with isError is a business failure, and -32601 means the method itself is unknown, not that its metadata was wrong.",
         "tags": [
           "debugging",
           "http-status"
@@ -4714,9 +5005,9 @@
     {
       "id": "ch10-q7",
       "type": "question",
-      "chunk": "A client sends MCP-Protocol-Version: 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020? 404 with -32601, because the server has no handler for that revision's methods 426 with -32022, because the server is asking the client to upgrade the connection 400 with -32022, because the version is unsupported; -32020 means headers disagree with the body 400 with -32020, because any version problem is a header mismatch; -32022 is for bad transports -32022 UnsupportedProtocolVersion is returned with HTTP 400 when the advertised revision is not supported. -32020 HeaderMismatch is a different fault: the headers and the JSON-RPC body disagree, for example Mcp-Name not matching the tool in params. debugging -32022",
+      "chunk": "A client sends a request whose MCP-Protocol-Version header and _meta both say 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020? 404 with -32601, because the server has no handler for that revision's methods 426 with -32022, because the server is asking the client to upgrade the connection 400 with -32022, because the version is unsupported; -32020 means headers disagree with the body 400 with -32020, because any version problem is a header mismatch; -32022 is for bad transports When header and body agree on a revision the server does not implement, the answer is HTTP 400 with -32022 UnsupportedProtocolVersion and the list of supported versions. -32020 HeaderMismatch is a different fault: a required header is missing or disagrees with the JSON-RPC body, for example Mcp-Name not matching the tool in params. debugging -32022",
       "meta": {
-        "question": "A client sends MCP-Protocol-Version: 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020?",
+        "question": "A client sends a request whose MCP-Protocol-Version header and _meta both say 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020?",
         "options": [
           {
             "letter": "A",
@@ -4736,7 +5027,7 @@
           }
         ],
         "answer": "C",
-        "explanation": "-32022 UnsupportedProtocolVersion is returned with HTTP 400 when the advertised revision is not supported. -32020 HeaderMismatch is a different fault: the headers and the JSON-RPC body disagree, for example Mcp-Name not matching the tool in params.",
+        "explanation": "When header and body agree on a revision the server does not implement, the answer is HTTP 400 with -32022 UnsupportedProtocolVersion and the list of supported versions. -32020 HeaderMismatch is a different fault: a required header is missing or disagrees with the JSON-RPC body, for example Mcp-Name not matching the tool in params.",
         "tags": [
           "debugging",
           "-32022"
@@ -4790,13 +5081,13 @@
     {
       "id": "ch11-m2",
       "type": "question",
-      "chunk": "Which pairings of condition and standard JSON-RPC error code are correct? (Select all that apply.) Arguments do not match the declared schema — -32602 The client is missing a required capability — -32603 Method name is not recognised by the server — -32601 Body is not valid JSON at all — -32700 The request is valid but the backend API timed out — -32600 -32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021, not the internal-error code. json-rpc error-codes",
+      "chunk": "Which pairings of condition and standard JSON-RPC error code are correct? (Select all that apply.) prompts/get names a prompt the server does not have — -32602 The client is missing a required capability — -32603 Method name is not recognised by the server — -32601 Body is not valid JSON at all — -32700 The request is valid but the backend API timed out — -32600 -32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. Bad input to a tool that exists is different: it comes back as a result with isError: true, so the model can correct itself. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021. json-rpc error-codes",
       "meta": {
         "question": "Which pairings of condition and standard JSON-RPC error code are correct? (Select all that apply.)",
         "options": [
           {
             "letter": "A",
-            "text": "Arguments do not match the declared schema — -32602"
+            "text": "prompts/get names a prompt the server does not have — -32602"
           },
           {
             "letter": "B",
@@ -4820,7 +5111,7 @@
           "C",
           "D"
         ],
-        "explanation": "-32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021, not the internal-error code.",
+        "explanation": "-32700 parse error, -32601 method not found and -32602 invalid params are the standard codes for those conditions. Bad input to a tool that exists is different: it comes back as a result with isError: true, so the model can correct itself. -32600 means the envelope itself is not a valid request, and a missing capability is the MCP-specific -32021.",
         "tags": [
           "json-rpc",
           "error-codes"
@@ -4832,7 +5123,7 @@
     {
       "id": "ch11-m3",
       "type": "question",
-      "chunk": "Which statements about MCP's use of the JSON-RPC server-error range are correct? (Select all that apply.) Application-specific codes should be allocated outside -32768 to -32000 -32000 to -32019 is legacy: new implementations should not allocate codes there -32020 to -32099 is reserved for codes defined by the MCP specification Receivers may assume -32001 means the request headers disagreed with the body Every code in the reserved range now maps to a fixed HTTP status code The allocation policy splits the range as in A and B and pushes new application codes outside the reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one. json-rpc error-codes",
+      "chunk": "Which statements about MCP's use of the JSON-RPC server-error range are correct? (Select all that apply.) Application-specific codes should be allocated outside -32768 to -32000 -32000 to -32019 is legacy: new implementations should not allocate codes there -32020 to -32099 is reserved for codes defined by the MCP specification Receivers may assume -32001 means the request headers disagreed with the body Every code in the reserved range now maps to a fixed HTTP status code The allocation policy marks -32000 to -32019 as legacy, reserves -32020 to -32099 for MCP itself, and pushes new application codes outside the JSON-RPC reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one. json-rpc error-codes",
       "meta": {
         "question": "Which statements about MCP's use of the JSON-RPC server-error range are correct? (Select all that apply.)",
         "options": [
@@ -4862,7 +5153,7 @@
           "B",
           "C"
         ],
-        "explanation": "The allocation policy splits the range as in A and B and pushes new application codes outside the reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one.",
+        "explanation": "The allocation policy marks -32000 to -32019 as legacy, reserves -32020 to -32099 for MCP itself, and pushes new application codes outside the JSON-RPC reserved block. -32001 was a draft number for HeaderMismatch before renumbering to -32020; in the final spec it carries no meaning, and receivers MUST NOT assume one.",
         "tags": [
           "json-rpc",
           "error-codes"
@@ -5122,7 +5413,7 @@
     {
       "id": "ch12-m2",
       "type": "question",
-      "chunk": "Which behaviours are correct for a 2026-07-28 Streamable HTTP server? (Select all that apply.) Mint a session id and return it in Mcp-Session-Id on the first request Answer an unknown JSON-RPC method with 404 and a -32601 error body Buffer notifications for a request whose stream dropped, and resend them on reconnect Answer an accepted notification POST with 202 and no body Reject a request whose Origin header is present and invalid with 403 A, B and C are spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued. transports streamable-http",
+      "chunk": "Which behaviours are correct for a 2026-07-28 Streamable HTTP server? (Select all that apply.) Mint a session id and return it in Mcp-Session-Id on the first request Answer an unknown JSON-RPC method with 404 and a -32601 error body Buffer notifications for a request whose stream dropped, and resend them on reconnect Answer an accepted notification POST with 202 and no body Reject a request whose Origin header is present and invalid with 403 404 with -32601, 202 for an accepted notification and 403 for a bad Origin are all spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued. transports streamable-http",
       "meta": {
         "question": "Which behaviours are correct for a 2026-07-28 Streamable HTTP server? (Select all that apply.)",
         "options": [
@@ -5152,7 +5443,7 @@
           "D",
           "E"
         ],
-        "explanation": "A, B and C are spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued.",
+        "explanation": "404 with -32601, 202 for an accepted notification and 403 for a bad Origin are all spec behaviours. Sessions were removed, so a modern server never mints or echoes Mcp-Session-Id, and there is no redelivery: a dropped stream means the request is lost and must be re-issued.",
         "tags": [
           "transports",
           "streamable-http"
@@ -5164,13 +5455,13 @@
     {
       "id": "ch12-m3",
       "type": "question",
-      "chunk": "Which statements about promoting tool parameters into headers with x-mcp-header are correct? (Select all that apply.) A tool that marks a number parameter is dropped from tools/list Only string, integer and boolean parameters may be promoted Any JSON type may be promoted as long as it is serialised first Promoted values travel in the params object as well, for compatibility Values that are not plain ASCII use the =?base64?...?= sentinel form The allowed types are string, integer and boolean — never number — and a server that violates that must drop the offending tool from tools/list rather than advertise it. Non-ASCII values are encoded with the Base64 sentinel; the value does not also travel in params. x-mcp-header params",
+      "chunk": "Which statements about promoting tool parameters into headers with x-mcp-header are correct? (Select all that apply.) A client drops a tool that marks a number parameter from tools/list Only string, integer and boolean parameters may be promoted Any JSON type may be promoted as long as it is serialised first A promoted value is removed from params.arguments, so it travels once Values that are not plain ASCII use the =?base64?...?= sentinel form The allowed types are string, integer and boolean, never number. The check is the CLIENT's: it MUST exclude just the offending tool from tools/list. The header mirrors the value, which also stays in params.arguments, and a server that reads the body MUST reject a mismatch with 400 and -32020. Values that are not header-safe use the Base64 sentinel. x-mcp-header params",
       "meta": {
         "question": "Which statements about promoting tool parameters into headers with x-mcp-header are correct? (Select all that apply.)",
         "options": [
           {
             "letter": "A",
-            "text": "A tool that marks a number parameter is dropped from tools/list"
+            "text": "A client drops a tool that marks a number parameter from tools/list"
           },
           {
             "letter": "B",
@@ -5182,7 +5473,7 @@
           },
           {
             "letter": "D",
-            "text": "Promoted values travel in the params object as well, for compatibility"
+            "text": "A promoted value is removed from params.arguments, so it travels once"
           },
           {
             "letter": "E",
@@ -5194,7 +5485,7 @@
           "B",
           "E"
         ],
-        "explanation": "The allowed types are string, integer and boolean — never number — and a server that violates that must drop the offending tool from tools/list rather than advertise it. Non-ASCII values are encoded with the Base64 sentinel; the value does not also travel in params.",
+        "explanation": "The allowed types are string, integer and boolean, never number. The check is the CLIENT's: it MUST exclude just the offending tool from tools/list. The header mirrors the value, which also stays in params.arguments, and a server that reads the body MUST reject a mismatch with 400 and -32020. Values that are not header-safe use the Base64 sentinel.",
         "tags": [
           "x-mcp-header",
           "params"
@@ -5410,7 +5701,7 @@
     {
       "id": "ch13-m1",
       "type": "question",
-      "chunk": "Which statements about extension negotiation are correct? (Select all that apply.) An empty settings object means supported with no additional settings A breaking change to an extension reuses its identifier with a new version field Extensions are enabled by default once both SDKs support them Servers advertise them in the capabilities returned by server/discover Clients advertise extensions in clientCapabilities.extensions on each request A, B and C are the mechanics. Extensions are always disabled by default and require explicit opt-in, and an unavoidable breaking change takes a new identifier, such as one suffixed -v2. extensions negotiation",
+      "chunk": "Which statements about extension negotiation are correct? (Select all that apply.) An empty settings object means supported with no additional settings Extensions are advertised in a dedicated Mcp-Extensions HTTP header Extensions are enabled by default once both SDKs support them Servers advertise them in the capabilities returned by server/discover Clients advertise extensions in clientCapabilities.extensions on each request Clients advertise extensions on every request and servers advertise theirs in server/discover; an empty settings object means support with no extra settings. Extensions are always disabled by default and need explicit opt-in. There is no extensions header. extensions negotiation",
       "meta": {
         "question": "Which statements about extension negotiation are correct? (Select all that apply.)",
         "options": [
@@ -5420,7 +5711,7 @@
           },
           {
             "letter": "B",
-            "text": "A breaking change to an extension reuses its identifier with a new version field"
+            "text": "Extensions are advertised in a dedicated Mcp-Extensions HTTP header"
           },
           {
             "letter": "C",
@@ -5440,7 +5731,7 @@
           "D",
           "E"
         ],
-        "explanation": "A, B and C are the mechanics. Extensions are always disabled by default and require explicit opt-in, and an unavoidable breaking change takes a new identifier, such as one suffixed -v2.",
+        "explanation": "Clients advertise extensions on every request and servers advertise theirs in server/discover; an empty settings object means support with no extra settings. Extensions are always disabled by default and need explicit opt-in. There is no extensions header.",
         "tags": [
           "extensions",
           "negotiation"
@@ -5452,7 +5743,7 @@
     {
       "id": "ch13-m2",
       "type": "question",
-      "chunk": "Which statements correctly separate core MRTR from the Tasks extension? (Select all that apply.) MRTR is core and must be implemented; Tasks is opt-in on both sides MRTR continues by retrying the original request; Tasks continues with tasks/update Both signal with resultType \"input_required\" on the original response MRTR needs no server-side state; a task is durably created before its result is sent Both require the client to poll repeatedly for the final result Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so D is wrong. Only Tasks involves polling; MRTR's answer arrives as the retry's response. tasks mrtr",
+      "chunk": "Which statements correctly separate core MRTR from the Tasks extension? (Select all that apply.) MRTR is core and must be implemented; Tasks is opt-in on both sides MRTR continues by retrying the original request; Tasks continues with tasks/update Both signal with resultType \"input_required\" on the original response MRTR needs no server-side state; a task is durably created before its result is sent Both require the client to poll repeatedly for the final result Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so the two do not share a signal on the original response. Only Tasks involves polling; MRTR's answer arrives as the retry's response. tasks mrtr",
       "meta": {
         "question": "Which statements correctly separate core MRTR from the Tasks extension? (Select all that apply.)",
         "options": [
@@ -5482,7 +5773,7 @@
           "B",
           "D"
         ],
-        "explanation": "Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so D is wrong. Only Tasks involves polling; MRTR's answer arrives as the retry's response.",
+        "explanation": "Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so the two do not share a signal on the original response. Only Tasks involves polling; MRTR's answer arrives as the retry's response.",
         "tags": [
           "tasks",
           "mrtr"
@@ -6130,7 +6421,7 @@
     {
       "id": "ch15-m1",
       "type": "question",
-      "chunk": "Which statements about the Active / Deprecated / Removed lifecycle are correct? (Select all that apply.) A Deprecated feature may be restored to Active by a superseding SEP A deprecation requires a SEP that documents a migration path Removal is decided by Core Maintainers once the window has elapsed Removal from the specification forces Tier 1 SDKs to drop the feature A feature is automatically removed in the first revision after its window ends Deprecation needs a SEP with rationale and migration path; removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum. lifecycle states",
+      "chunk": "Which statements about the Active / Deprecated / Removed lifecycle are correct? (Select all that apply.) A Deprecated feature may be restored to Active by a superseding SEP A deprecation requires a SEP that documents a migration path Removal is decided by Core Maintainers once the window has elapsed Removal from the specification forces Tier 1 SDKs to drop the feature A feature is automatically removed in the first revision after its window ends Deprecation needs a SEP with a rationale and a migration path (or an explicit statement that none is needed); removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum. lifecycle states",
       "meta": {
         "question": "Which statements about the Active / Deprecated / Removed lifecycle are correct? (Select all that apply.)",
         "options": [
@@ -6160,7 +6451,7 @@
           "B",
           "C"
         ],
-        "explanation": "Deprecation needs a SEP with rationale and migration path; removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum.",
+        "explanation": "Deprecation needs a SEP with a rationale and a migration path (or an explicit statement that none is needed); removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum.",
         "tags": [
           "lifecycle",
           "states"
@@ -6172,7 +6463,7 @@
     {
       "id": "ch15-m2",
       "type": "question",
-      "chunk": "Which changes arrived in the 2026-07-28 revision? (Select all that apply.) server/discover, which servers MUST implement subscriptions/listen replacing the GET stream and resources/subscribe Every result carries a resultType field JSON-RPC batching, to reduce round trips on slow links Mcp-Session-Id becoming mandatory on every POST A, B and C are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all. changelog 2026-07-28",
+      "chunk": "Which changes arrived in the 2026-07-28 revision? (Select all that apply.) server/discover, which servers MUST implement subscriptions/listen replacing the GET stream and resources/subscribe Every result carries a resultType field JSON-RPC batching, to reduce round trips on slow links Mcp-Session-Id becoming mandatory on every POST server/discover, subscriptions/listen and the required resultType are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all. changelog 2026-07-28",
       "meta": {
         "question": "Which changes arrived in the 2026-07-28 revision? (Select all that apply.)",
         "options": [
@@ -6202,7 +6493,7 @@
           "B",
           "C"
         ],
-        "explanation": "A, B and C are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all.",
+        "explanation": "server/discover, subscriptions/listen and the required resultType are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all.",
         "tags": [
           "changelog",
           "2026-07-28"
@@ -6460,9 +6751,9 @@
     {
       "id": "ch15-q7",
       "type": "question",
-      "chunk": "Your server must serve both legacy clients and 2026-07-28 clients. What tells a request which era it belongs to? The presence of a session id, which only modern clients send The MCP-Protocol-Version header on the POST, with modern requests also carrying _meta The first message, since only legacy clients open the exchange with an initialize request The endpoint path, since each era is served on its own URL by convention The advertised revision in the MCP-Protocol-Version header is the signal, and modern requests additionally carry per-request _meta. Session ids and the initialize handshake were removed in 2026-07-28, so their absence is the rule and not an era marker. versioning dual-era",
+      "chunk": "Your server must serve both legacy clients and 2026-07-28 clients. What tells it which era a client belongs to? The presence of a session id, which only modern clients send How it opens: modern requests carry _meta, legacy clients send initialize The MCP-Protocol-Version header alone, since legacy clients never send one The endpoint path, since each era is served on its own URL by convention A dual-era server goes by how the client opens: modern per-request _meta means the stateless 2026-07-28 rules, and an initialize request selects legacy semantics for that process or session. The header alone is not enough, because 2025-06-18 and 2025-11-25 clients send MCP-Protocol-Version too. versioning dual-era",
       "meta": {
-        "question": "Your server must serve both legacy clients and 2026-07-28 clients. What tells a request which era it belongs to?",
+        "question": "Your server must serve both legacy clients and 2026-07-28 clients. What tells it which era a client belongs to?",
         "options": [
           {
             "letter": "A",
@@ -6470,11 +6761,11 @@
           },
           {
             "letter": "B",
-            "text": "The MCP-Protocol-Version header on the POST, with modern requests also carrying _meta"
+            "text": "How it opens: modern requests carry _meta, legacy clients send initialize"
           },
           {
             "letter": "C",
-            "text": "The first message, since only legacy clients open the exchange with an initialize request"
+            "text": "The MCP-Protocol-Version header alone, since legacy clients never send one"
           },
           {
             "letter": "D",
@@ -6482,7 +6773,7 @@
           }
         ],
         "answer": "B",
-        "explanation": "The advertised revision in the MCP-Protocol-Version header is the signal, and modern requests additionally carry per-request _meta. Session ids and the initialize handshake were removed in 2026-07-28, so their absence is the rule and not an era marker.",
+        "explanation": "A dual-era server goes by how the client opens: modern per-request _meta means the stateless 2026-07-28 rules, and an initialize request selects legacy semantics for that process or session. The header alone is not enough, because 2025-06-18 and 2025-11-25 clients send MCP-Protocol-Version too.",
         "tags": [
           "versioning",
           "dual-era"
@@ -6494,7 +6785,7 @@
     {
       "id": "ch15-q8",
       "type": "question",
-      "chunk": "You still run the HTTP+SSE transport. What governs when you must be off it? Removal comes three months after SEP-2596 reaches Final, not on a fixed calendar date It has no removal plan; it stays Deprecated for as long as legacy clients exist It was removed in 2026-07-28 already, so it is failing for modern clients now Removal comes twelve months after the 2026-07-28 release, like every other deprecation HTTP+SSE has been Deprecated since 2025-03-26 and its removal is tied to a process milestone: three months after SEP-2596 is marked Final. The generic twelve-month floor covers the features deprecated in 2026-07-28. lifecycle http-sse",
+      "chunk": "You still run the HTTP+SSE transport. What governs when you must be off it? Removal comes three months after SEP-2596 reaches Final, not on a fixed calendar date It has no removal plan; it stays Deprecated for as long as legacy clients exist It was removed in 2026-07-28 already, so it is failing for modern clients now Removal comes twelve months after the 2026-07-28 release, like every other deprecation HTTP+SSE has been Deprecated since 2025-03-26 and its earliest removal is tied to a process milestone: three months after SEP-2596 is marked Final. That SEP is now Final. The generic twelve-month floor covers the features deprecated in 2026-07-28, and an earliest-removal date only makes a feature eligible for removal. lifecycle http-sse",
       "meta": {
         "question": "You still run the HTTP+SSE transport. What governs when you must be off it?",
         "options": [
@@ -6516,7 +6807,7 @@
           }
         ],
         "answer": "A",
-        "explanation": "HTTP+SSE has been Deprecated since 2025-03-26 and its removal is tied to a process milestone: three months after SEP-2596 is marked Final. The generic twelve-month floor covers the features deprecated in 2026-07-28.",
+        "explanation": "HTTP+SSE has been Deprecated since 2025-03-26 and its earliest removal is tied to a process milestone: three months after SEP-2596 is marked Final. That SEP is now Final. The generic twelve-month floor covers the features deprecated in 2026-07-28, and an earliest-removal date only makes a feature eligible for removal.",
         "tags": [
           "lifecycle",
           "http-sse"
@@ -6782,7 +7073,7 @@
     {
       "id": "ch16-q6",
       "type": "question",
-      "chunk": "Under which licences are MCP's specifications and its non-specification documentation published? Specifications and code under Apache 2.0; other documentation under CC BY 4.0 Everything under Apache 2.0, with contributors assigning copyright to the LF Specifications under CC BY 4.0; code and documentation under Apache 2.0 Everything under CC BY 4.0, with code dual-licensed under MIT All code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Contributors retain their copyright; no assignment is required. governance licensing",
+      "chunk": "Under which licences are MCP's specifications and its non-specification documentation published? Specifications and code under Apache 2.0; other documentation under CC BY 4.0 Everything under Apache 2.0, with contributors assigning copyright to the LF Specifications under CC BY 4.0; code and documentation under Apache 2.0 Everything under CC BY 4.0, with code dual-licensed under MIT Code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Older MIT-licensed contributions whose authors have not agreed to relicensing stay under MIT. Contributors retain their copyright; no assignment is required. governance licensing",
       "meta": {
         "question": "Under which licences are MCP's specifications and its non-specification documentation published?",
         "options": [
@@ -6804,7 +7095,7 @@
           }
         ],
         "answer": "A",
-        "explanation": "All code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Contributors retain their copyright; no assignment is required.",
+        "explanation": "Code and specification contributions use Apache 2.0, while documentation excluding specifications uses CC BY 4.0. Older MIT-licensed contributions whose authors have not agreed to relicensing stay under MIT. Contributors retain their copyright; no assignment is required.",
         "tags": [
           "governance",
           "licensing"
@@ -7368,7 +7659,7 @@
     {
       "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-18",
       "type": "cheat-sheet",
-      "chunk": "## Architecture (14%) > Caching (SEP-2549)\n- `ttlMs` + `cacheScope` (`public`/`private`) required on: `server/discover` **[ADDED]**, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, `resources/read`\n- `input_required` results carry **no** cache hints; results of MRTR retries (with `inputResponses`/`requestState`) **MUST NOT** be cached **[ADDED]**\n- `ttlMs`: 0 or absent → immediately stale · negative → treat as 0 · it's a freshness hint, not a polling interval (if you poll anyway: jitter + backoff) **[ADDED]**\n- `private` cache MUST NOT be shared across authorization contexts (different token = different cache); same `cacheScope` on every page of a list **[ADDED]**\n- `list_changed` notification **beats** an unexpired TTL\n- Return tools in **deterministic order** (protects LLM prompt caches)\n\n---",
+      "chunk": "## Architecture (14%) > Caching (SEP-2549)\n- `ttlMs` + `cacheScope` (`public`/`private`) required on: `server/discover` **[ADDED]**, `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`, `resources/read`\n- `input_required` results carry **no** cache hints; results of MRTR retries (with `inputResponses`/`requestState`) **MUST NOT** be cached **[ADDED]**\n- `ttlMs`: 0 or absent → immediately stale · negative → treat as 0 · it's a freshness hint, not a polling interval (if you poll anyway: jitter + backoff) **[ADDED]**\n- `private` cache MUST NOT be shared across authorization contexts (different token = different cache); same `cacheScope` on every page of a list **[ADDED]**\n- `list_changed` notification **beats** an unexpired TTL\n- Return tools in **deterministic order** (protects LLM prompt caches)",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "Architecture (14%) > Caching (SEP-2549)"
@@ -7377,6 +7668,24 @@
     {
       "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-19",
       "type": "cheat-sheet",
+      "chunk": "## Architecture (14%) > Pagination **[ADDED]**\n- Works on `tools/list`, `prompts/list`, `resources/list`, `resources/templates/list`\n- The result carries `nextCursor`; send it back as `params.cursor`. The **server** picks the page size: there is no `limit`\n- Only a **missing** `nextCursor` ends the list. An **empty string is a valid cursor**\n- Cursors are opaque: never parse, edit or build one. Invalid cursor → **-32602** (SHOULD)\n- Each page has its own `ttlMs`; no consistency between pages. Old cursor refused → drop all cached pages, start again",
+      "meta": {
+        "source": "EXAM-CHEAT-SHEET.md",
+        "section": "Architecture (14%) > Pagination **[ADDED]**"
+      }
+    },
+    {
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-20",
+      "type": "cheat-sheet",
+      "chunk": "## Architecture (14%) > Completion (`completion/complete`) **[ADDED]**\n- Autocompletes arguments of **prompts** (`ref/prompt`) and **resource templates** (`ref/resource`). Never tool arguments\n- Server MUST declare `completions`; without it → **-32601**\n- Result: `values` (max **100**), optional `total` and `hasMore`. Already chosen arguments travel in `context.arguments`\n- Clients SHOULD debounce; servers MUST validate input and rate limit\n\n---",
+      "meta": {
+        "source": "EXAM-CHEAT-SHEET.md",
+        "section": "Architecture (14%) > Completion (`completion/complete`) **[ADDED]**"
+      }
+    },
+    {
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-21",
+      "type": "cheat-sheet",
       "chunk": "## JSON-RPC 2.0 (part of 14%) > Message Types\n| Type | Direction | Has ID? | Example |\n|------|-----------|---------|---------|\n| **Request** | Both | Yes | `{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"id\":1}` |\n| **Response** | Both | Yes | `{\"jsonrpc\":\"2.0\",\"result\":{\"resultType\":\"complete\"},\"id\":1}` |\n| **Notification** | Both | No | `{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":1}}` |",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
@@ -7384,7 +7693,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-20",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-22",
       "type": "cheat-sheet",
       "chunk": "## JSON-RPC 2.0 (part of 14%) > Rules (MEMORIZE!)\n- `jsonrpc` must be **exactly \"2.0\"**\n- Response = `result` XOR `error` (never both)\n- Notification = **no id** → receiver MUST NOT reply\n- ⚠️ **MCP is stricter than base JSON-RPC on ids**: request id MUST be string or integer, **MUST NOT be `null`** (base JSON-RPC only *discourages* null — MCP forbids it), and MUST be unique among the sender's outstanding requests\n- Method names starting `rpc.` = reserved\n- Base JSON-RPC only: empty batch `[]` = invalid → single `-32600` error; batch responses arrive in any order, match by id\n- ⚠️ **MCP does not use batches**: each HTTP POST body MUST be exactly one request or notification, and each stdio line is one message **[ADDED]**\n- Error response whose id couldn't be read (parse error) → id omitted / null — the only case an error may lack the request id **[ADDED]**\n- Results MUST carry `resultType`; a missing `resultType` (legacy server) = treat as `\"complete\"`; an unknown value = invalid **[ADDED]**",
       "meta": {
@@ -7393,25 +7702,25 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-21",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-23",
       "type": "cheat-sheet",
-      "chunk": "## JSON-RPC 2.0 (part of 14%) > Error Codes (MEMORIZE!)\n| Code | Name | Meaning |\n|------|------|---------|\n| `-32700` | Parse error | Invalid JSON |\n| `-32600` | Invalid request | Not valid JSON-RPC |\n| `-32601` | Method not found | Unknown method |\n| `-32602` | Invalid params | Wrong parameters / missing `_meta` fields / **resource not found (moved from -32002!)** |\n| `-32603` | Internal error | Server bug |",
+      "chunk": "## JSON-RPC 2.0 (part of 14%) > Error Codes (MEMORIZE!)\n| Code | Name | Meaning |\n|------|------|---------|\n| `-32700` | Parse error | Invalid JSON |\n| `-32600` | Invalid request | Not valid JSON-RPC |\n| `-32601` | Method not found | Unknown method |\n| `-32602` | Invalid params | A malformed protocol request — wrong parameters, missing `_meta` fields, **resource not found (moved from -32002!)**. NOT tool-argument validation: that is an execution error (`isError: true`, SEP-1303) |\n| `-32603` | Internal error | Server bug |",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "JSON-RPC 2.0 (part of 14%) > Error Codes (MEMORIZE!)"
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-22",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-24",
       "type": "cheat-sheet",
-      "chunk": "## JSON-RPC 2.0 (part of 14%) > MCP-specific Error Codes (NEW — MEMORIZE!)\n| Code | Name | Trigger | HTTP |\n|------|------|---------|------|\n| `-32020` | HeaderMismatch | HTTP headers disagree with body, or a required header is missing/malformed | 400 |\n| `-32021` | MissingRequiredClientCapability | `_meta` is present but lacks a capability this request needs (`data.requiredCapabilities`) | 400 |\n| `-32022` | UnsupportedProtocolVersion | Server doesn't support the requested version (`data.supported`, `data.requested`) | 400 |\n| `-32000..-32019` | Legacy / implementation-defined | Grandfathered SDK errors — **no NEW codes here**; receivers MUST NOT assume any meaning (except -32002) | — |\n| `-32020..-32099` | **Reserved for MCP spec** | Only spec-defined codes may be emitted | — |\n\n> **[FIXED]** The old row \"`-32001` InvalidProtocolVersion\" was wrong — that error does not exist. These three are the **only** MCP-defined codes. Version field *missing* → -32602 (malformed request); version *unsupported* → -32022. The drafts used -32001/-32003/-32004; the 2026-07-28 changelog renumbered them to -32020/-32021/-32022.\n\n- `-32002` (old resource-not-found) & `-32042` (old URL-elicitation): modern servers **MUST NOT emit**, but clients **SHOULD still accept** `-32002` from legacy servers\n- New app-specific codes → allocate **outside** the JSON-RPC reserved range (`-32768..-32000`)\n\n---",
+      "chunk": "## JSON-RPC 2.0 (part of 14%) > MCP-specific Error Codes (NEW — MEMORIZE!)\n| Code | Name | Trigger | HTTP |\n|------|------|---------|------|\n| `-32020` | HeaderMismatch | HTTP headers disagree with body, or a required header is missing/malformed | 400 |\n| `-32021` | MissingRequiredClientCapability | `_meta` is present but lacks a capability this request needs (`data.requiredCapabilities`) | 400 |\n| `-32022` | UnsupportedProtocolVersion | Server doesn't support the requested version (`data.supported`, `data.requested`) | 400 |\n| `-32000..-32019` | Legacy / implementation-defined | Grandfathered SDK errors — **no NEW codes here**; receivers MUST NOT assume any meaning (except -32002) | — |\n| `-32020..-32099` | **Reserved for MCP spec** | Only spec-defined codes may be emitted | — |\n\n> **[FIXED]** The old row \"`-32001` InvalidProtocolVersion\" was wrong — that error does not exist. These three are the **only** MCP-defined codes. Version field *missing* → -32602 (malformed request); version *unsupported* → -32022. Both are **modern-era** answers — legacy `initialize` instead negotiates (see *Version negotiation on `initialize`*). The drafts used -32001/-32003/-32004; the 2026-07-28 changelog renumbered them to -32020/-32021/-32022.\n\n- `-32002` (old resource-not-found) & `-32042` (old URL-elicitation): modern servers **MUST NOT emit**, but clients **SHOULD still accept** `-32002` from legacy servers\n- New app-specific codes → allocate **outside** the JSON-RPC reserved range (`-32768..-32000`)\n\n---",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "JSON-RPC 2.0 (part of 14%) > MCP-specific Error Codes (NEW — MEMORIZE!)"
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-23",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-25",
       "type": "cheat-sheet",
       "chunk": "## Server Features (26% domain) > Control model (EXAM FAVORITE — beats \"DO vs IS\"!)\n| Primitive | Controlled by | Methods |\n|-----------|--------------|---------|\n| **Tools** | **Model** (LLM decides, user approves) | `tools/list`, `tools/call` |\n| **Resources** | **Application** (host decides) | `resources/list`, `resources/templates/list`, `resources/read` |\n| **Prompts** | **User** (explicit selection, e.g., slash command) | `prompts/list`, `prompts/get` |",
       "meta": {
@@ -7420,16 +7729,16 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-24",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-26",
       "type": "cheat-sheet",
-      "chunk": "## Server Features (26% domain) > Tools\n```json\n{\n  \"name\": \"get_weather\",\n  \"description\": \"Get weather for a location\",\n  \"inputSchema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"location\": {\"type\": \"string\"}\n    }\n  }\n}\n```\n**Key:** Tools are FUNCTIONS the AI can call\n- Name unique **per server** (cross-server collisions = host's problem)\n- Execution failure (API error, bad date, business rule) → `isError: true` in the RESULT (not a protocol error!) — clients SHOULD pass it to the model so it can self-correct\n- **Unknown tool / request that fails the CallToolRequest schema → JSON-RPC error -32602** **[ADDED]**\n- `tools/list` MUST NOT vary per connection; MAY vary by the caller's authorization (scopes) **[ADDED]**\n- Tool annotations are **untrusted** unless the server is trusted · `outputSchema` given → server MUST return conforming `structuredContent` **[ADDED]**\n- Stateful tools: no protocol session → return an explicit **handle** (e.g. `basket_id`) and take it as an argument; a handle is a name, not a credential **[ADDED]**\n- Human oversight: UI visibility · per-call approval · pre-approval settings · activity logs",
+      "chunk": "## Server Features (26% domain) > Tools\n```json\n{\n  \"name\": \"get_weather\",\n  \"description\": \"Get weather for a location\",\n  \"inputSchema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"location\": {\"type\": \"string\"}\n    }\n  }\n}\n```\n**Key:** Tools are FUNCTIONS the AI can call\n- Name unique **per server** (cross-server collisions = host's problem)\n- Execution failure (API error, bad date, business rule) → `isError: true` in the RESULT (not a protocol error!) — clients SHOULD pass it to the model so it can self-correct\n- **Unknown tool → JSON-RPC error -32602** **[ADDED]** — the model cannot fix a tool that does not exist, so that protocol error is the client's to handle\n- **Tool arguments failing validation → `isError: true` in the RESULT** *(corrected 2026-09-15)* — feedback the model can act on must reach the model: [SEP-1303](https://modelcontextprotocol.io/seps/1303-input-validation-errors-as-tool-execution-errors) moved input validation out of protocol errors into tool execution errors. A server MAY still reject with -32602 — clients MUST handle both branches\n- `tools/list` MUST NOT vary per connection; MAY vary by the caller's authorization (scopes) **[ADDED]**\n- Tool annotations are **untrusted** unless the server is trusted · `outputSchema` given → server MUST return conforming `structuredContent` **[ADDED]**\n- Stateful tools: no protocol session → return an explicit **handle** (e.g. `basket_id`) and take it as an argument; a handle is a name, not a credential **[ADDED]**\n- Human oversight: UI visibility · per-call approval · pre-approval settings · activity logs",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "Server Features (26% domain) > Tools"
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-25",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-27",
       "type": "cheat-sheet",
       "chunk": "## Server Features (26% domain) > Resources\n```json\n{\n  \"uri\": \"file:///docs/readme.md\",\n  \"name\": \"README\",\n  \"mimeType\": \"text/markdown\"\n}\n```\n**Key:** Resources are DATA the AI can read\n- Direct (fixed URI) vs Templates (`weather://forecast/{city}/{date}`, support completion)\n- Watch changes: `subscriptions/listen` + `resourceSubscriptions` filter\n- Not found → **-32602** (clients SHOULD still accept legacy -32002) · internal error → -32603 · MUST NOT answer a missing resource with an empty `contents` array **[ADDED]**\n- Servers MUST sanitize `file://` paths (directory traversal) **[ADDED]**",
       "meta": {
@@ -7438,7 +7747,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-26",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-28",
       "type": "cheat-sheet",
       "chunk": "## Server Features (26% domain) > Prompts\n```json\n{\n  \"name\": \"code-review\",\n  \"description\": \"Review code for issues\",\n  \"arguments\": [\n    {\"name\": \"code\", \"required\": true}\n  ]\n}\n```\n**Key:** Prompts are TEMPLATES for AI interactions\n- \"User-controlled\" = the user decides *when* a prompt is used; the *server* authors the content **[ADDED]**\n- Unknown prompt name or missing required argument → **-32602** · internal → -32603 **[ADDED]**\n\n---",
       "meta": {
@@ -7447,7 +7756,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-27",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-29",
       "type": "cheat-sheet",
       "chunk": "## Client Features (26% domain) — ⚠️ MOSTLY DEPRECATED IN 2026-07-28!\n| Feature | Purpose | 2026-07-28 Status | Migration |\n|---------|---------|-------------------|-----------|\n| **Elicitation** | Server asks user for input | ✅ **Active** (via MRTR) | — |\n| **Sampling** | Server asks AI to generate | ❌ **Deprecated** (SEP-2577) | Direct LLM provider APIs |\n| **Roots** | Filesystem boundaries | ❌ **Deprecated** (SEP-2577) | Tool params / resource URIs / config |\n| **Logging** | `notifications/message` | ❌ **Deprecated** (SEP-2577) | stderr / OpenTelemetry |",
       "meta": {
@@ -7456,7 +7765,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-28",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-30",
       "type": "cheat-sheet",
       "chunk": "## Client Features (26% domain) — ⚠️ MOSTLY DEPRECATED IN 2026-07-28! > Elicitation — two modes (EXAM FAVORITE)\n| Mode | For | Rules |\n|------|-----|-------|\n| **Form** | Ordinary structured data (schema-validated) | ❌ NEVER passwords/API keys/tokens/payment data · flat objects with primitive fields only |\n| **URL** | Credentials, third-party OAuth | Show full URL · explicit consent · NEVER auto-fetch · client learns only consent outcome |\n\n- Three response actions: **accept** (form: with `content`) · **decline** (explicit no) · **cancel** (dismissed) **[ADDED]**\n- `elicitation: {}` in client capabilities = form mode only; a request without `mode` = form **[ADDED]**\n- URL mode is **not** for authorizing the client to the MCP server (that's MCP auth) — it's for the server getting third-party credentials. Third-party tokens stay on the server; never passed to the client **[ADDED]**\n- URL elicitation phishing defence: the server MUST check that the user who opens the URL is the same user who triggered it **[ADDED]**\n- Removed in 2026-07-28: `notifications/elicitation/complete` and `elicitationId` (the client learns the outcome by retrying). Code -32042 (URL elicitation required) is retired **[ADDED]**\n\n---",
       "meta": {
@@ -7465,7 +7774,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-29",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-31",
       "type": "cheat-sheet",
       "chunk": "## Building Servers & Debugging (26% domain) > claude_desktop_config.json\n```json\n{ \"mcpServers\": { \"weather\": {\n    \"command\": \"uv\", \"args\": [\"run\", \"/ABS/PATH/server.py\"],\n    \"env\": {\"API_KEY\": \"...\"} } } }\n```\n- **Absolute paths** only · valid JSON · **fully quit** Claude (not just close window)\n- No `port` key — stdio has no TCP!",
       "meta": {
@@ -7474,7 +7783,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-30",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-32",
       "type": "cheat-sheet",
       "chunk": "## Building Servers & Debugging (26% domain) > Requirements\n- Python quickstart: **Python 3.10+, SDK 2.0.0+** · TypeScript: **Node 20+** · Inspector: **Node 22.19.0+** *(course material — could not be verified against the public docs)*",
       "meta": {
@@ -7483,7 +7792,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-31",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-33",
       "type": "cheat-sheet",
       "chunk": "## Building Servers & Debugging (26% domain) > Log locations\n| OS | Path |\n|----|------|\n| macOS | `~/Library/Logs/Claude/` |\n| Windows | `%APPDATA%\\Claude\\logs\\` |\n\n- `mcp.log` = general connections · `mcp-server-NAME.log` = that server's **stderr**",
       "meta": {
@@ -7492,7 +7801,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-32",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-34",
       "type": "cheat-sheet",
       "chunk": "## Building Servers & Debugging (26% domain) > Debug checklist (connection failures)\n1. Client logs → 2. server process running? → 3. test standalone in **Inspector** → 4. `server/discover` for version/capability match\n\n---",
       "meta": {
@@ -7501,7 +7810,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-33",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-35",
       "type": "cheat-sheet",
       "chunk": "## Building Servers & Debugging (26% domain) > Agent Skills — building MCP servers with AI (Ch5, EXAM material!)\n- **mcp-server-dev plugin** bundles three skills: `build-mcp-server`, `build-mcp-app`, `build-mcpb`\n- **Entry skill** (`build-mcp-server`) runs discovery first: connection target, audience, action surface, interaction needs, auth — then recommends a deployment path\n- **Four deployment paths:**\n\n| Path | When to Use | Example |\n|------|-------------|---------|\n| **Remote Streamable HTTP** | Wrapping cloud APIs (default recommendation) | CRM connector, weather API |\n| **MCP Apps** | Interactive UI widgets rendered in chat | Dashboard, form builder |\n| **MCPB (MCP Bundles)** | Local server + runtime as single `.mcpb` archive | File system access, desktop apps |\n| **Local stdio** | Prototyping, upgrade path to MCPB | Quick dev testing |\n\n- **MCPB** = packages local stdio server + runtime → one-click install, no dev environment needed\n- **Remote Streamable HTTP** = zero install friction, one deployment serves all users, OAuth works properly\n- **Multi-language support** — skills cover Python, TypeScript, and more (NOT Python-only!)",
       "meta": {
@@ -7510,7 +7819,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-34",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-36",
       "type": "cheat-sheet",
       "chunk": "## Client Best Practices (26% domain) > Progressive tool discovery\n- When: large catalogs eating ~**1–5%+** of context window\n- Loop: **Catalog → Inspect → Execute** (light list → full schema for candidates → call)\n- Strategies: keyword (BM25) · embeddings · subagent · hybrid\n- Refresh on `notifications/tools/list_changed`",
       "meta": {
@@ -7519,7 +7828,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-35",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-37",
       "type": "cheat-sheet",
       "chunk": "## Client Best Practices (26% domain) > Code mode (programmatic tool calling)\n- Sandbox has **no network** — all calls via host broker\n- Credentials stay with broker, never in generated code\n- **Per-call authorization** (approving script ≠ blanket approval)\n- `isError` results → exceptions in sandbox",
       "meta": {
@@ -7528,7 +7837,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-36",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-38",
       "type": "cheat-sheet",
       "chunk": "## Client Best Practices (26% domain) > Prompt-cache preservation\n- Append new tool defs **after cache breakpoint** — never re-sort mid-conversation\n- Or route via one stable `call_tool({name, args})` meta-tool\n\n---",
       "meta": {
@@ -7537,7 +7846,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-37",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-39",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > Key Principles (per the spec — corrected!)\n1. **User Consent and Control** — explicit consent for all data access & operations\n2. **Data Privacy** — hosts must not transmit resource data without consent\n3. **Tool Safety** — tools = arbitrary code; descriptions untrusted unless from trusted server\n4. *(pre-2026 revisions added:* **LLM Sampling Controls** *— know it for legacy-flavored questions)*",
       "meta": {
@@ -7546,7 +7855,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-38",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-40",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > OAuth 2.1 Flow (EXAM HEAVY!)\n```\n1. Client -> MCP Server: request (no token)\n2. MCP Server -> Client: 401 + WWW-Authenticate (resource_metadata URL, SHOULD include scope)\n3. Client fetches Protected Resource Metadata (RFC 9728) — servers MUST implement it\n4. Client fetches Authorization Server Metadata (RFC 8414 or OIDC Discovery — clients MUST support both)\n   PKCE check: code_challenge_methods_supported absent -> client MUST refuse to proceed\n5. Client gets a client_id, in this priority order:            [FIXED]\n     a) pre-registered credentials (if it has them)\n     b) CIMD — HTTPS URL as client_id (if AS advertises client_id_metadata_document_supported)\n     c) DCR (deprecated fallback, if AS has registration_endpoint)\n     d) ask the user to enter client details\n6. Record the AS issuer; generate PKCE (S256); send `resource` = canonical MCP server URI\n7. User authorizes at auth endpoint; redirect back with code (+ iss)\n8. Validate iss (RFC 9207) BEFORE redeeming the code; exchange code + code_verifier + resource\n9. Client -> MCP Server: Authorization: Bearer <token> on EVERY request (never in the query string)\n10. Server validates the token per OAuth 2.1 §5.2 incl. AUDIENCE = this server -> serves request\n```\n- **`resource` parameter (RFC 8707)**: MUST be in both the authorization and token requests, even if the AS ignores it. Canonical URI examples: `https://mcp.example.com/mcp` ✓ · `mcp.example.com` ✗ (no scheme) · `...#frag` ✗ **[ADDED]**\n- **`iss` validation table (RFC 9207) [ADDED]:** AS advertises `authorization_response_iss_parameter_supported: true` and `iss` is absent → **reject**; `iss` present → compare to the recorded issuer by exact string match (no normalisation); neither advertised nor present → proceed\n- **Scope selection:** use `scope` from the 401 challenge; if absent → all of `scopes_supported` from PRM (omit `scope` if that's undefined too)\n- Authorization is **optional**; HTTP transports SHOULD follow it; **stdio SHOULD NOT** (get credentials from the environment)",
       "meta": {
@@ -7555,7 +7864,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-39",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-41",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > HTTP status decision table (EXAM FAVORITE)\n| Situation | Status | Client reaction |\n|-----------|--------|-----------------|\n| No/invalid/expired token — **including a token minted for another audience** | **401** + `WWW-Authenticate` | Run/redo OAuth flow |\n| Valid token, missing scope | **403** `insufficient_scope` (+ `scope`, `resource_metadata`) | Step-up: request **union** of old + new scopes; cap retries |\n| Invalid `Origin` header **[ADDED]** | **403** | — (DNS-rebinding protection) |\n| Headers contradict body / required header missing | **400** + HeaderMismatch (-32020) | Fix the request |\n| Required `_meta` field missing **[ADDED]** | **400** + -32602 | Fix the request |\n| Needed capability not declared **[ADDED]** | **400** + -32021 | Declare it (if supported) |\n| Protocol version unsupported **[ADDED]** | **400** + -32022 | Retry with a version from `data.supported` |\n| Unknown method **[ADDED]** | **404** + -32601 | (A 404 *without* a JSON-RPC body = maybe a legacy server) |\n| GET / DELETE on a modern-only endpoint **[ADDED]** | **405** | Legacy client — no fall-forward |\n| Notification accepted **[ADDED]** | **202** (no body) | — |\n| Malformed authorization request | **400** | Fix the request |\n| Empty scope challenge | — | Fall back to full `scopes_supported` |",
       "meta": {
@@ -7564,7 +7873,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-40",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-42",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > Token rules\n| Type | Purpose | Lifetime |\n|------|---------|----------|\n| **Access Token** | Access resources (the only token an MCP server accepts) | Short — AS SHOULD issue short-lived tokens |\n| **Refresh Token** | Get new access token | Longer — AS **MUST rotate** them for public clients; client MUST NOT assume one is issued |\n\n- **[FIXED]** Removed the \"ID Token = one-time use\" row — ID tokens aren't part of MCP authorization and that description was inaccurate.\n- Validate: **signature + exp + aud + iss** (aud = THIS server!) — wrong audience → **401**\n- **Token passthrough = FORBIDDEN** (never accept/forward tokens minted for another audience). Calling an upstream API? The MCP server gets **its own** token from the upstream AS.\n- Client credentials keyed **per issuer** — never reuse across auth servers; re-register when the AS changes (CIMD client IDs are portable)\n- Refresh: `offline_access` scope MAY be requested if listed in the AS `scopes_supported`; MCP servers SHOULD NOT put `offline_access` in their challenges/PRM **[ADDED]**\n- Transport rules: all AS endpoints over HTTPS; redirect URIs must be `localhost` or HTTPS; exact redirect-URI matching **[ADDED]**",
       "meta": {
@@ -7573,7 +7882,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-41",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-43",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > Attack patterns (know the mitigation!)\n| Attack | Mitigation |\n|--------|------------|\n| **Confused deputy** | **Proxy servers using static client IDs** MUST obtain user consent for each dynamically registered client before forwarding to third-party AS. Never trust a consent cookie from another client ID. OAuth `state`: crypto-random, **set only AFTER consent approval**, single-use, short expiry, exact match at callback *(verified — this is the proxy-server rule from the Security Best Practices page)*. Consent cookies: `__Host-` prefix, Secure, HttpOnly, SameSite=Lax, bound to the client_id |\n| **Token passthrough** | MUST NOT accept tokens not issued **to this server** (aud validation); never forward client tokens downstream |\n| **SSRF** | MUST consider + mitigate; individual mitigations are SHOULDs: HTTPS (http loopback-only in dev), block private/reserved ranges (10/8, 172.16/12, 192.168/16, 127/8, **169.254/16 incl. 169.254.169.254**, `fc00::/7`, `fe80::/10`), no manual IP parsing (octal/hex/IPv6-mapped tricks), validate redirect hops, egress proxies (e.g. Smokescreen), pin DNS vs TOCTOU rebinding. Attacker-controlled inputs: `resource_metadata` (WWW-Authenticate) · `authorization_servers` (PRM) · AS-metadata endpoints |\n| **State-handle hijacking** | Handle ≠ auth! Random handles, bind `user_id:handle`, authorize via token every request |\n| **Malicious one-click config** | MUSTs: show full command · flag as dangerous · explicit approval · cancellable |\n| **URL scheme abuse** | Open only `http(s)://` (http only for loopback in dev), never pass to shell, reject `javascript:`/`data:`/`file:`/`vbscript:`; allowlist, not blocklist |\n| **Mix-up attack [ADDED]** | Record the AS `issuer` before redirecting; validate `iss` in the response (RFC 9207). PKCE alone does NOT stop it |\n| **DNS rebinding on local HTTP servers [ADDED]** | Validate `Origin` (invalid → 403), bind to 127.0.0.1, require auth |\n| **Localhost redirect impersonation (CIMD) [ADDED]** | AS shows extra warnings for localhost-only redirect URIs and displays the redirect hostname |",
       "meta": {
@@ -7582,7 +7891,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-42",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-44",
       "type": "cheat-sheet",
       "chunk": "## Security (24% domain — SECOND HEAVIEST!) > Scope design mistakes\nPublishing all scopes in `scopes_supported` · wildcard scopes (`*`, `all`) · bundling privileges · trusting claimed scopes without server-side authz\n\n---",
       "meta": {
@@ -7591,16 +7900,16 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-43",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-45",
       "type": "cheat-sheet",
-      "chunk": "## Ecosystem: Inspector, Extensions, Registry (20% domain) > MCP Inspector\n- Launch: `npx @modelcontextprotocol/inspector` (Node **22.19.0+**)\n- Web UI port **6274** (session token in URL) · CLI/TUI OAuth callback **6276**\n- `--catalog` (writable, default `~/.mcp-inspector/mcp.json`; created + seeded if missing) vs `--config` (read-only, never written/seeded, **errors if file missing**) — **mutually exclusive!**\n- Seeding differs by client: web seeds 2 sample servers · CLI/TUI seed empty `{ \"mcpServers\": {} }`\n- Per-server `protocolEra` in catalog: default **`legacy`**; `modernLogLevel` default `debug`\n- OAuth callback URL MUST be loopback (`127.0.0.1`/`localhost`, default port 6276) — code arrives over plaintext http, no override flag exists\n- NEVER combine `DANGEROUSLY_OMIT_AUTH` + `DANGEROUSLY_BIND_ALL_INTERFACES`\n- CI: `--stored-auth-only` (fail fast, no interactive OAuth)\n\n| CLI exit code | Meaning |\n|---------------|---------|\n| 0 | Success |\n| 1 | Usage/unexpected error |\n| 2 | No MCP App found (`--app-info`) |\n| 3 | Auth required |\n| 4 | Server unreachable |\n| 5 | Tool error (`isError`/not found) |",
+      "chunk": "## Ecosystem: Inspector, Extensions, Registry (20% domain) > MCP Inspector\n- Launch: `npx @modelcontextprotocol/inspector` (Node **22.19.0+**)\n- Web UI port **6274** (session token in URL) · CLI/TUI OAuth callback **6276**\n- `--catalog` (writable, default `~/.mcp-inspector/mcp.json`; created + seeded if missing) vs `--config` (read-only, never written/seeded, **errors if file missing**) — **mutually exclusive!**\n- Seeding differs by client: web seeds 3 sample servers (filesystem, everything, hosted example) · CLI/TUI seed empty `{ \"mcpServers\": {} }`\n- Per-server `protocolEra` in catalog: default **`legacy`**; `modernLogLevel` default `debug`\n- OAuth callback URL MUST be loopback (`127.0.0.1`/`localhost`, default port 6276) — code arrives over plaintext http, no override flag exists\n- NEVER combine `DANGEROUSLY_OMIT_AUTH` + `DANGEROUSLY_BIND_ALL_INTERFACES`\n- CI: `--stored-auth-only` (fail fast, no interactive OAuth)\n\n| CLI exit code | Meaning |\n|---------------|---------|\n| 0 | Success |\n| 1 | Usage/unexpected error |\n| 2 | No MCP App found (`--app-info`) |\n| 3 | Auth required |\n| 4 | Server unreachable |\n| 5 | Tool error (`isError`/not found) |",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "Ecosystem: Inspector, Extensions, Registry (20% domain) > MCP Inspector"
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-44",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-46",
       "type": "cheat-sheet",
       "chunk": "## Ecosystem: Inspector, Extensions, Registry (20% domain) > Extensions (opt-in BOTH sides, never default-on!)\n- ID format: `{vendor-prefix}/{extension-name}` — official = `io.modelcontextprotocol/*`, repos = `ext-*`\n| Extension | Key facts |\n|-----------|-----------|\n| **MCP Apps** (`io.modelcontextprotocol/ui`) | `ui://` scheme · `text/html;profile=mcp-app` · `_meta.ui.resourceUri` · sandboxed iframe · postMessage JSON-RPC · UI tool calls hit normal consent path |\n| **Tasks** (`io.modelcontextprotocol/tasks`) | `CreateTaskResult` (resultType `\"task\"`) · **server decides per-request** whether to return a task (client opts in once via extension capability, never per-call) · poll `tasks/get` (respect `pollIntervalMs`) · mid-flight input via **`tasks/update`** — NOT a retry of the original request (≠ core MRTR!) · `tasks/cancel` (cooperative — may still end non-cancelled) · statuses: working, input_required, **completed✓ failed✓ cancelled✓** (✓=terminal) · NO tasks/list or tasks/result! · optional `notifications/tasks` via subscriptions/listen replaces polling |\n| **Client Credentials** | M2M auth, no user in loop |\n| **EMA** | IdP-managed access, zero-touch SSO, per-group scoping |",
       "meta": {
@@ -7609,7 +7918,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-45",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-47",
       "type": "cheat-sheet",
       "chunk": "## Ecosystem: Inspector, Extensions, Registry (20% domain) > MCP Registry\n- Metadata only (code lives on npm/PyPI/Docker Hub) · `server.json` · reverse-DNS names\n- Publish: `mcp-publisher init` → `login github` → `publish` (`--dry-run` to validate)\n- Namespaces: `io.github.user/*` = GitHub OAuth · `com.acme/*` = DNS/HTTP challenge (remotes must live on acme.com)\n| Package type | Ownership marker |\n|--------------|------------------|\n| npm | `mcpName` in package.json |\n| PyPI / NuGet | `mcp-name: <server>` in README |\n| Docker/OCI | `io.modelcontextprotocol.server.name` LABEL |\n| MCPB | URL contains \"mcp\" + `fileSha256` (client-validated) |\n- ❌ No private servers (self-host a registry) · consume via **aggregators**, not directly\n\n---",
       "meta": {
@@ -7618,7 +7927,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-46",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-48",
       "type": "cheat-sheet",
       "chunk": "## Use Cases (Ch9) > Who Builds What?\n| Who | Builds | Example |\n|-----|--------|---------|\n| **Tool Providers** | MCP Servers | Database, API, Filesystem |\n| **App Developers** | MCP Clients | AI assistants, IDEs |\n| **Infrastructure** | Hosts, Gateways | Claude Desktop, Goose |",
       "meta": {
@@ -7627,7 +7936,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-47",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-49",
       "type": "cheat-sheet",
       "chunk": "## Use Cases (Ch9) > Portability Benefit\n- Write server ONCE -> Use in ANY MCP client\n- No vendor lock-in\n- Ecosystem grows faster\n\n---",
       "meta": {
@@ -7636,7 +7945,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-48",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-50",
       "type": "cheat-sheet",
       "chunk": "## Versioning & Lifecycle (part of 24%) > Protocol eras\n| Era | Versions | Handshake |\n|-----|----------|-----------|\n| **Legacy** | ≤2025-11-25 | `initialize` |\n| **Modern** | ≥2026-07-28 | Per-request `_meta` + `server/discover` |\n| **Dual-era** | Both | Server routes per request (header presence) |\n> Negotiation DETECTS mismatch — it does NOT bridge eras!",
       "meta": {
@@ -7645,7 +7954,16 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-49",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-51",
+      "type": "cheat-sheet",
+      "chunk": "## Versioning & Lifecycle (part of 24%) > Version negotiation on `initialize` (legacy) — NOT an error [ADDED]\nThe single most counter-intuitive lifecycle rule: in the **legacy** era an unsupported\n`protocolVersion` is **answered, never refused**.\n\n| Client sends in `initialize` | Server MUST answer | Shape |\n|---|---|---|\n| a version the server supports | **the same version, echoed back** | `result` (200) |\n| a version it does not support | **another version it supports** (SHOULD be its latest) | `result` (200) |\n| `protocolVersion` missing or wrong type | `-32602` Invalid params | `error` |\n\n- A **malformed date is just an unknown version** — there is no \"bad version format\" error.\n  `\"2025-6-18\"` (missing the zero) takes the *same* path as `\"2024-01-01\"`: the server\n  counter-offers. It never repairs or echoes the string you sent.\n- **The negotiated version is the SERVER's answer**, not your request. Everything after the\n  handshake uses it — over HTTP, that is what `MCP-Protocol-Version` must carry, and sending\n  the rejected one again is a **400**.\n- **Walking away is the CLIENT's job.** If the client cannot speak what came back it SHOULD\n  **disconnect**. The server does not police this, so a scenario where \"the server refuses the\n  connection\" is wrong.\n- **Capabilities are not mirrored.** The server advertises its own; declaring\n  `elicitation` in your `initialize` does not make it appear in the reply. Two independent\n  declarations, not an intersection.\n\n**Same typo, two eras, opposite outcomes — the pair exam questions are built from:**\n\n| Era | `protocolVersion: \"2025-6-18\"` |\n|---|---|\n| Legacy (`initialize`) | **200 + `InitializeResult`** carrying the server's own latest version |\n| Modern (2026-07-28) | **400 + `-32022`** UnsupportedProtocolVersion, `data.supported` / `data.requested` |\n\n> Verified on the wire 2026-09-18 against this repo's own labs (`/labs.html`): the shipped\n> legacy stdio server echoed `2025-06-18`, `2025-03-26` and `2025-11-25` unchanged, answered\n> both `2025-6-18` and `2024-01-01` with `2025-11-25`, and the strict modern HTTP lab answered\n> the same string with `400 -32022`.",
+      "meta": {
+        "source": "EXAM-CHEAT-SHEET.md",
+        "section": "Versioning & Lifecycle (part of 24%) > Version negotiation on `initialize` (legacy) — NOT an error [ADDED]"
+      }
+    },
+    {
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-52",
       "type": "cheat-sheet",
       "chunk": "## Versioning & Lifecycle (part of 24%) > Feature lifecycle (SEP-2596)\n- States: **Active → Deprecated → Removed**\n- Minimum **12-month** deprecation window; removal needs its own proposal\n- \"Nothing breaks on July 28\"",
       "meta": {
@@ -7654,7 +7972,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-50",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-53",
       "type": "cheat-sheet",
       "chunk": "## Versioning & Lifecycle (part of 24%) > Deprecated vs Removed (2026-07-28) — TRAP MATERIAL\n| ❌ Deprecated (still works) | Deprecated in | Earliest removal | 🗑️ Removed (gone in modern era) |\n|---------------------------|---------------|------------------|-------------------------------|\n| Roots, Sampling, Logging (SEP-2577) | 2026-07-28 | first revision on/after **2027-07-28** | `initialize` + `notifications/initialized` handshake, sessions/`Mcp-Session-Id` |\n| DCR → CIMD (PR #2858) | 2026-07-28 | first revision on/after 2027-07-28 | `ping`, `logging/setLevel`, `notifications/roots/list_changed` |\n| HTTP+SSE transport **[FIXED]** | **2025-03-26** | **3 months after SEP-2596 reaches Final** | SSE resumability (`Last-Event-ID`), GET endpoint, `resources/subscribe`/`unsubscribe` |\n| `includeContext: \"thisServer\"/\"allServers\"` **[ADDED]** | 2025-11-25 | no later than Sampling itself | `tasks/list`, blocking `tasks/result` (Tasks moved to an extension) · `notifications/elicitation/complete`, `elicitationId` **[ADDED]** |\n\n> Migrations: Roots → tool params / resource URIs / server config · Sampling → call LLM provider APIs directly · Logging → stderr (stdio) or OpenTelemetry. Security risks can shorten the 12-month floor, but never below **90 days**. **[ADDED]**\n\n---",
       "meta": {
@@ -7663,7 +7981,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-51",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-54",
       "type": "cheat-sheet",
       "chunk": "## AAIF (Ch10) > What is AAIF?\n- **Agentic AI Foundation** - Non-profit directed fund under the Linux Foundation, announced **9 December 2025**\n- **Purpose** - Neutral home for open agentic-AI projects, MCP among them\n- **Platinum members at launch [FIXED]** - AWS, Anthropic, Block, Bloomberg, Cloudflare, Google, Microsoft, OpenAI",
       "meta": {
@@ -7672,7 +7990,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-52",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-55",
       "type": "cheat-sheet",
       "chunk": "## AAIF (Ch10) > Key Projects\n| Project | What It Does | Contributed by |\n|---------|--------------|----------------|\n| **MCP** | The protocol itself | Anthropic (founding, Dec 2025) |\n| **goose** | Open-source, local-first AI agent framework | Block (founding, Dec 2025) |\n| **AGENTS.md** | Agent instructions/configuration standard | OpenAI (founding, Dec 2025) |\n| **agentgateway** | MCP/agent gateway/proxy | Solo.io — joined **June 2026** **[ADDED]** |",
       "meta": {
@@ -7681,7 +7999,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-53",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-56",
       "type": "cheat-sheet",
       "chunk": "## AAIF (Ch10) > AGENTS.md — agent configuration standard (Ch17)\n- **What:** Universal standard giving AI coding agents consistent project-specific guidance\n- **Released by OpenAI in August 2025; contributed to the AAIF at its launch on 9 Dec 2025** **[FIXED]**\n- **Adoption:** 60,000+ open-source projects and agent frameworks (per the AAIF launch announcement); integrated by Cursor, GitHub Copilot, VS Code\n- **Purpose:** Repos hand project-specific instructions to coding agents → agents operate reliably across repositories and toolchains\n- **NOT:** A changelog, a registry of agents, or an authorization config file",
       "meta": {
@@ -7690,7 +8008,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-54",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-57",
       "type": "cheat-sheet",
       "chunk": "## AAIF (Ch10) > AgentGateway — MCP infrastructure proxy (Ch17)\n- **What:** AAIF gateway/proxy project (originally from Solo.io)\n- **Purpose:** Mediate agent and MCP traffic — sits in front of agent/MCP traffic\n- **Why it matters:** Benefits from 2026-07-28's `Mcp-Method`/`Mcp-Name` header routing — can route, meter, and authorize at the edge without body parsing\n- **Use case:** Per-tool rate limiting, WAF policies, load balancing — all visible in HTTP headers",
       "meta": {
@@ -7699,7 +8017,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-55",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-58",
       "type": "cheat-sheet",
       "chunk": "## AAIF (Ch10) > MCP governance\n- Changes via **SEPs** (Specification Enhancement Proposals) — PR-based, sponsored, label-driven status\n- Know the big ones: SEP-2575 (stateless), SEP-2322 (MRTR/resultType), SEP-2577 (deprecations), SEP-2243 (headers), SEP-2596 (lifecycle)\n\n---",
       "meta": {
@@ -7708,7 +8026,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-56",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-59",
       "type": "cheat-sheet",
       "chunk": "## Governance & Security Policy (part of 24% — ch16) > Legal & licensing\n- Entity: **Model Context Protocol, a Series of LF Projects, LLC**\n- Code + spec contributions: **Apache 2.0** · Docs (excl. specs): **CC BY 4.0**\n- Contributors **retain copyright** (no assignment)",
       "meta": {
@@ -7717,7 +8035,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-57",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-60",
       "type": "cheat-sheet",
       "chunk": "## Governance & Security Policy (part of 24% — ch16) > Governance hierarchy (like Python/PyTorch)\n| Role | Powers |\n|------|--------|\n| **Contributors** | Issues, PRs, discussions |\n| **Maintainers** | Own components (SDKs, docs, WGs), write access |\n| **Core Maintainers** | Project direction; veto Maintainers by majority; appoint/remove Maintainers; bi-weekly meetings (public notes) |\n| **Lead Maintainers (BDFL)** | Veto ANYTHING; appoint/remove Core; must publicly explain reasoning |\n\n- All maintainer tiers = **MCP Steering Group** (Member & Community Moderator sit outside it — see Contributor Ladder)\n- Membership = **individuals, not companies** (no corporate seats, merit-based, no term limit)\n- Everyone (even Leads) uses the **same PR process** as external contributors\n- **Interest Groups** articulate problems · **Working Groups** build solutions (SEPs/implementations) — SEP-1302\n- Governance channel = maintainer Discord; decisions must be recorded transparently",
       "meta": {
@@ -7726,7 +8044,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-58",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-61",
       "type": "cheat-sheet",
       "chunk": "## Governance & Security Policy (part of 24% — ch16) > Security Policy (community/security)\n| Rule | Detail |\n|------|--------|\n| **Report via** | GitHub Security Advisories (**private** reporting) on the affected repo |\n| **NEVER via** | Public issues, discussions, PRs |\n| **CVEs** | GitHub's CNA through the GHSA workflow |\n| **Cross-SDK** | Receiving maintainers coordinate so fixes/advisories ship **together**; spec-level root cause → escalate to spec maintainers |\n| **In scope** | Protocol vulns, authn/z bypass, injection/memory-safety, sandbox escapes, session hijacking, token leakage, cross-tenant access |\n| **OUT of scope** | **stdio peer attacks** (peer-only crash/hang/DoS) — stdio transport is NOT a sandbox; peers share a trust boundary |\n| **Back IN scope** | Same code reachable via a **remote transport**, or causes a **sandbox escape** |",
       "meta": {
@@ -7735,7 +8053,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-59",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-62",
       "type": "cheat-sheet",
       "chunk": "## Governance & Security Policy (part of 24% — ch16) > Security Interest Group (SIG) — owns vs delegates\n- Owns: MCP threat discussion, security proposal review, **disclosure routing**\n- Delegates: OAuth mechanics → Authorization IG · TLS/mTLS → Transports WG · annotation design → Tool Annotations IG · registry ops → Registry WG\n\n---",
       "meta": {
@@ -7744,7 +8062,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-60",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-63",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For Architecture:\n> \"Host has Clients, Clients talk to Servers\"\n> (Like a manager has employees who talk to vendors)",
       "meta": {
@@ -7753,7 +8071,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-61",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-64",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For JSON-RPC:\n> \"Request has ID, Response has ID, Notification is silent\"\n> (Notification = text message, no reply expected)",
       "meta": {
@@ -7762,7 +8080,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-62",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-65",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For OAuth:\n> \"401 = who are you? 403 = I know you, but no. 400 = what are you even saying?\"",
       "meta": {
@@ -7771,7 +8089,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-63",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-66",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For Tools vs Resources vs Prompts (control model):\n> \"Model calls Tools, App reads Resources, User picks Prompts\"",
       "meta": {
@@ -7780,7 +8098,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-64",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-67",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For the stateless era:\n> \"Every request is a stranger — it must introduce itself (_meta) every time\"",
       "meta": {
@@ -7789,7 +8107,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-65",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-68",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For MRTR:\n> \"Server never calls you back — it hands you a form (input_required) and waits for the retry\"",
       "meta": {
@@ -7798,7 +8116,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-66",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-69",
       "type": "cheat-sheet",
       "chunk": "## Memory Hooks > For MCP error codes:\n> \"20-21-22: Header, Capability, Version\" (-32020/-32021/-32022) — and that's ALL of them. **[FIXED: removed the non-existent \"01: Invalid Version\"]**\n> \"Missing = malformed (-32602); present but unsupported = -32022\"\n\n---",
       "meta": {
@@ -7807,7 +8125,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-67",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-70",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 1: Confusing Tools and Resources\n- Tools = Functions (can cause side effects), MODEL-controlled\n- Resources = Data (read-only), APPLICATION-controlled",
       "meta": {
@@ -7816,7 +8134,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-68",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-71",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 2: Notification vs Request\n- Request expects response (has ID)\n- Notification doesn't (NO id member)\n- `id: null` is NOT a notification — and in MCP it's not a valid request either: **null ids are forbidden** (base JSON-RPC only discourages them)",
       "meta": {
@@ -7825,7 +8143,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-69",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-72",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 3: Transport Security\n- stdio = OS-level security (not OAuth) — stdio SHOULD NOT use the MCP auth spec; take credentials from the environment\n- HTTP = OAuth 2.1 when authorization is used (authorization itself is OPTIONAL; HTTP implementations SHOULD conform) **[FIXED: \"needs\" was too strong]**",
       "meta": {
@@ -7834,7 +8152,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-70",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-73",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 4: Sampling Direction\n- Sampling = Server asks Client's AI (not the other way!)\n- ...and in 2026-07-28 sampling is DEPRECATED (via MRTR while it lasts)",
       "meta": {
@@ -7843,7 +8161,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-71",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-74",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 5: \"Session\" anything = legacy\n- Mcp-Session-Id, initialize, sticky routing → all removed in modern era",
       "meta": {
@@ -7852,7 +8170,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-72",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-75",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 6: Resumability\n- Broken SSE stream ≠ resume with Last-Event-ID → RE-ISSUE as new request **with new request ID** (spec MUST)",
       "meta": {
@@ -7861,7 +8179,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-73",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-76",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 7: list_changed vs TTL\n- Fresh TTL does NOT save a cache once list_changed arrives",
       "meta": {
@@ -7870,7 +8188,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-74",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-77",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 8: Tasks methods\n- tasks/get + tasks/update + tasks/cancel exist; tasks/list and tasks/result DON'T",
       "meta": {
@@ -7879,7 +8197,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-75",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-78",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 9: Extensions default\n- NEVER active by default — both sides must declare (server returning a task to a non-declaring client = violation)",
       "meta": {
@@ -7888,7 +8206,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-76",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-79",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 10: Resource not found\n- Now -32602 (Invalid params), NOT -32002!\n- But clients SHOULD still ACCEPT -32002 from legacy servers",
       "meta": {
@@ -7897,7 +8215,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-77",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-80",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 11: MRTR scope\n- InputRequiredResult is legal ONLY on prompts/get, resources/read, tools/call — never on tools/list, server/discover, etc.\n- The retry gets a NEW JSON-RPC id (correlation via requestState, not id)",
       "meta": {
@@ -7906,7 +8224,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-78",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-81",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 12: HeaderMismatch numbering\n- The drafts used -32001; the final spec renumbered it to **-32020**. Answer -32020 unless the question explicitly quotes the draft\n- There is **no** \"InvalidProtocolVersion\" code at all **[FIXED]**",
       "meta": {
@@ -7915,7 +8233,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-79",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-82",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 15: Which header? [ADDED]\n- `MCP-Protocol-Version` = every POST, must equal `_meta` protocolVersion\n- `Mcp-Method` = all requests · `Mcp-Name` = tools/call, resources/read, prompts/get\n- Any of them missing or mismatched → 400 + -32020",
       "meta": {
@@ -7924,7 +8242,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-80",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-83",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 16: HTTP+SSE deprecation date [ADDED]\n- Deprecated since **2025-03-26**, not 2026-07-28 — and its removal clock is 3 months after SEP-2596 is Final, not 12 months",
       "meta": {
@@ -7933,7 +8251,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-81",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-84",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 17: MCP has no batching [ADDED]\n- JSON-RPC allows arrays of requests; MCP transports carry exactly one message per POST / per stdio line",
       "meta": {
@@ -7942,7 +8260,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-82",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-85",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 18: Cancellation differs by transport [ADDED]\n- stdio → `notifications/cancelled` with the request id · Streamable HTTP → close the SSE response stream (no notification)",
       "meta": {
@@ -7951,7 +8269,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-83",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-86",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 13: Missing _meta vs missing capability\n- Missing required _meta field → -32602 + HTTP 400\n- _meta present but needed capability undeclared → -32021 (data.requiredCapabilities)",
       "meta": {
@@ -7960,7 +8278,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-84",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-87",
       "type": "cheat-sheet",
       "chunk": "## Common Exam Traps > Trap 14: Tasks input ≠ MRTR retry\n- Core MRTR: answer by RETRYING the original request with inputResponses\n- Tasks extension: answer via tasks/update against the taskId — no retry\n\n---",
       "meta": {
@@ -7969,7 +8287,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-85",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-88",
       "type": "cheat-sheet",
       "chunk": "## Confidence Tracker\nRate yourself 1-5 after studying each topic:\n\n| Topic | Weight | Confidence | Notes |\n|-------|--------|------------|-------|\n| MCP Basics | 16% | ___/5 | |\n| Architecture | 14% | ___/5 | |\n| JSON-RPC | 14% | ___/5 | |\n| Stateless core / MRTR | 26% | ___/5 | |\n| Server Features | 26% | ___/5 | |\n| Client Features | 26% | ___/5 | |\n| Building & Debugging | 26% | ___/5 | |\n| Security | 24% | ___/5 | |\n| OAuth 2.1 | 24% | ___/5 | |\n| Versioning & Lifecycle | 24% | ___/5 | |\n| Governance & Security Policy | 24% | ___/5 | |\n| Inspector | 20% | ___/5 | |\n| Extensions | 20% | ___/5 | |\n| Registry | 20% | ___/5 | |\n| AAIF | — | ___/5 | |\n\n**Target:** All topics >= 4/5 before exam — start with the 26% and 24% rows!\n\n---",
       "meta": {
@@ -7978,7 +8296,7 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-86",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-89",
       "type": "cheat-sheet",
       "chunk": "## Last-Minute Review (Exam Day)\n1. **Architecture diagram** - Can you draw it from memory?\n2. **`_meta` fields** - REQUIRED: protocolVersion + clientCapabilities (missing → -32602/400); clientInfo is only SHOULD?\n3. **MRTR loop** - input_required → inputResponses + echoed requestState → retry with a NEW id? Only on prompts/get, resources/read, tools/call?\n4. **Control model** - Model→Tools, App→Resources, User→Prompts?\n5. **OAuth flow** - 401 → PRM → AS metadata → PKCE → aud validation?\n6. **401 vs 403 vs 400** - authenticate / step-up scope union / header mismatch?\n7. **Error codes** - -32601 = ? (Method not found) · -32020/21/22 = Header/Capability/Version — the only MCP codes; all three are HTTP 400? **[FIXED]**\n8. **Deprecated trio** - Roots, Sampling, Logging (12-month window)?\n9. **Task terminal statuses** - completed, failed, cancelled?\n10. **Registry markers** - mcpName / mcp-name / OCI label / fileSha256?\n11. **JSON-RPC id in MCP** - string or int, never null, unique among outstanding requests?\n12. **-32001 vs -32020** - HeaderMismatch is -32020 in the final spec (the drafts said -32001)?\n13. **Headers** - MCP-Protocol-Version on every POST + Mcp-Method on all requests + Mcp-Name on the 3 named methods? **[ADDED]**\n14. **Exam clock** - 90 minutes? **[ADDED]**\n\n---",
       "meta": {
@@ -7987,12 +8305,309 @@
       }
     },
     {
-      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-87",
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-90",
+      "type": "cheat-sheet",
+      "chunk": "## Revision log (2026-12-24)\nChecked against the specification repository (`modelcontextprotocol/modelcontextprotocol`, commit `fb2bcf7`), while re-verifying the question bank.\n\n| # | What changed |\n|---|--------------|\n| 1 | Inspector: the web client now seeds **three** sample servers, not two |\n| 2 | Added Pagination and Completion (new sections after Caching) |",
+      "meta": {
+        "source": "EXAM-CHEAT-SHEET.md",
+        "section": "Revision log (2026-12-24)"
+      }
+    },
+    {
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-91",
       "type": "cheat-sheet",
       "chunk": "## Revision log (2026-09-11)\nChecked against: modelcontextprotocol.io/specification/2026-07-28 (basic, architecture, MRTR, subscriptions, caching, versioning, changelog, deprecated, tools, resources, prompts, elicitation, stdio, Streamable HTTP, authorization + client registration + security considerations), the Security Best Practices page, jsonrpc.org/specification, the Inspector / Registry / Tasks / Governance / Security Policy docs, the LF exam page, and the AAIF launch announcement.\n\n| # | What changed |\n|---|--------------|\n| 1 | **Removed the non-existent `-32001 InvalidProtocolVersion`** (error table, memory hook, review item 7). The only MCP codes are -32020/-32021/-32022 |\n| 2 | **Added the `MCP-Protocol-Version` header** (required on every POST) |\n| 3 | `Mcp-Method`: \"all requests\", not \"every request AND notification\" |\n| 4 | HTTP+SSE: deprecated since 2025-03-26; removal clock is 3 months after SEP-2596 is Final |\n| 5 | HTTP status table: added 202, 403 (Origin), 404 + -32601, 405, and 400 for -32021/-32022/-32602 |\n| 6 | OAuth: client-registration priority order; `resource` parameter; `iss` validation table; PKCE refuse rule |\n| 7 | Removed the \"ID Token = one-time use\" row; added refresh-token rotation and the wrong-audience → 401 rule |\n| 8 | Subscriptions: acknowledgment name and subscriptionId = listen request id are now confirmed |\n| 9 | Caching: server/discover added; MRTR interim results and retries are not cacheable |\n| 10 | JSON-RPC: MCP carries no batches |\n| 11 | Elicitation: three actions; removed `notifications/elicitation/complete` / `elicitationId` |\n| 12 | Deprecated table: dates, earliest removals, `includeContext` values, 90-day expedited floor |\n| 13 | AAIF: launch date, founding projects and contributors, members; AGENTS.md dates; agentgateway joined June 2026 |\n| 14 | Exam format block: 90 minutes |\n\n**Confirmed correct and unchanged:** domain weights, MRTR rules, -32602 for resource not found, x-mcp-header rules, Base64 sentinel, Tasks methods/states, Inspector flags/ports/exit codes, Registry ownership markers, governance roles, 12-month deprecation floor, confused-deputy `state` rule, SSRF ranges, scope-design mistakes, security-policy scope.\n**Could not verify (course-only, kept as-is):** SDK/Node minimum versions, the mcp-server-dev plugin details, the Security Interest Group delegation list.",
       "meta": {
         "source": "EXAM-CHEAT-SHEET.md",
         "section": "Revision log (2026-09-11)"
+      }
+    },
+    {
+      "id": "cheat-sheet-EXAM-CHEAT-SHEET.md-92",
+      "type": "cheat-sheet",
+      "chunk": "## Revision log (2026-09-15)\nChecked against: [SEP-1303](https://modelcontextprotocol.io/seps/1303-input-validation-errors-as-tool-execution-errors) (vendored at `docs/reference/mcp-spec/seps/sep-1303-input-validation-errors.md`) and observed behaviour in `labs/weather-modern` (`src/tests/wire.test.ts`, `src/tests/http.test.ts`), which assert both branches.\n\n| # | What changed |\n|---|--------------|\n| 1 | **Tools - split the protocol-error bullet.** Unknown tool -> `-32602` (the client's to handle). Tool-argument validation -> `isError: true` in the RESULT (SEP-1303), so the model sees the message and self-corrects. The two branches go to different parties: protocol errors are caught by the client application, execution errors are forwarded to the model |\n| 2 | **JSON-RPC table - clarified `-32602`.** \"Wrong parameters\" means a malformed protocol request (missing `_meta`), **not** tool-argument validation |",
+      "meta": {
+        "source": "EXAM-CHEAT-SHEET.md",
+        "section": "Revision log (2026-09-15)"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-0",
+      "type": "learning-note",
+      "chunk": "# MCPA Training Bot - Learning Journal",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "(top-level)"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-1",
+      "type": "learning-note",
+      "chunk": "## How to Use This Journal\nAfter each task or phase, fill in what you learned. This is YOUR space to reflect!\n\n**Format:**\n- What I learned (facts)\n- What I understood (concepts)\n- What confused me (questions)\n- What I'd do differently (reflections)\n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "How to Use This Journal"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-2",
+      "type": "learning-note",
+      "chunk": "## Phase 0: Foundation > Task 0.1: What is MCP?\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 0: Foundation > Task 0.1: What is MCP?"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-3",
+      "type": "learning-note",
+      "chunk": "## Phase 0: Foundation > Task 0.2: Local Environment Setup\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 0: Foundation > Task 0.2: Local Environment Setup"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-4",
+      "type": "learning-note",
+      "chunk": "## Phase 0: Foundation > Task 0.3: Architecture Understanding\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 0: Foundation > Task 0.3: Architecture Understanding"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-5",
+      "type": "learning-note",
+      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.1: Project Structure\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 1: Knowledge Base (RAG) > Task 1.1: Project Structure"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-6",
+      "type": "learning-note",
+      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.2: ChromaDB Setup\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 1: Knowledge Base (RAG) > Task 1.2: ChromaDB Setup"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-7",
+      "type": "learning-note",
+      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.3: Document Loader\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 1: Knowledge Base (RAG) > Task 1.3: Document Loader"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-8",
+      "type": "learning-note",
+      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.4: RAG Testing\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 1: Knowledge Base (RAG) > Task 1.4: RAG Testing"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-9",
+      "type": "learning-note",
+      "chunk": "## Phase 2: Quiz Engine > Task 2.1: Question Schema\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 2: Quiz Engine > Task 2.1: Question Schema"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-10",
+      "type": "learning-note",
+      "chunk": "## Phase 2: Quiz Engine > Task 2.2: Question Bank\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 2: Quiz Engine > Task 2.2: Question Bank"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-11",
+      "type": "learning-note",
+      "chunk": "## Phase 2: Quiz Engine > Task 2.3: Quiz MCP Server\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 2: Quiz Engine > Task 2.3: Quiz MCP Server"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-12",
+      "type": "learning-note",
+      "chunk": "## Phase 2: Quiz Engine > Task 2.4: Difficulty Levels\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 2: Quiz Engine > Task 2.4: Difficulty Levels"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-13",
+      "type": "learning-note",
+      "chunk": "## Phase 3: Chat Interface > Task 3.1: UI Choice\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 3: Chat Interface > Task 3.1: UI Choice"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-14",
+      "type": "learning-note",
+      "chunk": "## Phase 3: Chat Interface > Task 3.2: Basic Interface\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 3: Chat Interface > Task 3.2: Basic Interface"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-15",
+      "type": "learning-note",
+      "chunk": "## Phase 3: Chat Interface > Task 3.3: Frontend-Backend Connection\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 3: Chat Interface > Task 3.3: Frontend-Backend Connection"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-16",
+      "type": "learning-note",
+      "chunk": "## Phase 4: Progress Tracking > Task 4.1: Progress Schema\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 4: Progress Tracking > Task 4.1: Progress Schema"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-17",
+      "type": "learning-note",
+      "chunk": "## Phase 4: Progress Tracking > Task 4.2: Dashboard\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 4: Progress Tracking > Task 4.2: Dashboard"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-18",
+      "type": "learning-note",
+      "chunk": "## Phase 5: Smart Features > Task 5.1: Adaptive Difficulty\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 5: Smart Features > Task 5.1: Adaptive Difficulty"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-19",
+      "type": "learning-note",
+      "chunk": "## Phase 5: Smart Features > Task 5.2: Spaced Repetition\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 5: Smart Features > Task 5.2: Spaced Repetition"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-20",
+      "type": "learning-note",
+      "chunk": "## Phase 5: Smart Features > Task 5.3: Scenario Questions\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 5: Smart Features > Task 5.3: Scenario Questions"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-21",
+      "type": "learning-note",
+      "chunk": "## Phase 6: Polish & Documentation > Task 6.1-6.5: Final Documentation\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Phase 6: Polish & Documentation > Task 6.1-6.5: Final Documentation"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-22",
+      "type": "learning-note",
+      "chunk": "## Final Reflections > What I want to learn next:\n- \n- \n- \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Final Reflections > What I want to learn next:"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-23",
+      "type": "learning-note",
+      "chunk": "## Key Learnings Summary\nAfter completing the project, summarize your top 10 learnings:\n\n1. \n2. \n3. \n4. \n5. \n6. \n7. \n8. \n9. \n10. \n\n---",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Key Learnings Summary"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-24",
+      "type": "learning-note",
+      "chunk": "## Quotes to Remember\nAdd quotes that resonated with you:\n\n> \"Quote here\" - Source\n\n> \"Quote here\" - Source\n\n> \"Quote here\" - Source\n\n---\n\n*Started: 2026-08-13*\n*Completed: ___________*\n*Total time invested: ___________*",
+      "meta": {
+        "source": "LEARNING-LOG-TEMPLATE.md",
+        "section": "Quotes to Remember"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-0",
+      "type": "learning-note",
+      "chunk": "#  Day 1\n\n**Author:** Student\n**Date:** Aug 13, 2026\n\n---\n\nMCP stands for Model Context Protocol. It's an open-source and community-backed standard to connect AI apps (e.g. Claude, ChatGPT/Goose) to data sources (e.g. local files, search engines), tools and workflows. This enables AI applications not only to retrieve and provide information but also to perform tasks and interact with other apps. In short - MCP provides an access standard to external systems using a server-client architecture.\n\n---",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "(top-level)"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-1",
+      "type": "learning-note",
+      "chunk": "## Key Concepts from Day 1:\n- **MCP** = A standard protocol for AI-to-tool communication\n- **Server** = Provides tools, resources, prompts\n- **Client** = Connects to servers, requests capabilities\n- **Transport** = How messages travel (stdio, HTTP)",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "Key Concepts from Day 1:"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-2",
+      "type": "learning-note",
+      "chunk": "## What is a Host?\nThe **host** is the AI application the user actually runs — e.g., Claude Desktop, an IDE, or an agent like Goose. It acts as the **container and coordinator**:\n\n- Creates and manages one or more **client** instances (one per server connection)\n- Controls connection permissions and lifecycle\n- Enforces security policies and consent requirements\n- Handles user authorization decisions\n- Coordinates the AI/LLM integration (decides what context and tools the model sees)\n- Aggregates context across all connected servers\n\n> Think: **the manager** — it hires the employees (clients) and decides the rules.",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "What is a Host?"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-3",
+      "type": "learning-note",
+      "chunk": "## What is a Client?\nA **client** is a protocol component *inside the host* that maintains a **dedicated 1:1 connection with exactly one server**:\n\n- Communicates with exactly one server (host spawns a new client per server)\n- Attaches the protocol version and capabilities to every request (`_meta`, 2026-07-28)\n- Routes protocol messages bidirectionally\n- Manages subscriptions and notifications\n- Maintains the security boundary between servers\n\n> Think: **the employee** assigned to exactly one vendor.\n> **Cardinality:** Host → many clients; each client → one server.",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "What is a Client?"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-4",
+      "type": "learning-note",
+      "chunk": "## What is a Server?\nA **server** is a program that provides specialized context and capabilities to AI applications:\n\n- Exposes the three primitives: **tools** (model-controlled functions), **resources** (application-controlled data), **prompts** (user-controlled templates)\n- Operates independently with a focused responsibility\n- Requests client input (elicitation) via `InputRequiredResult` within a reply (MRTR)\n- Must respect security constraints\n- Can be a **local process** (stdio subprocess) or a **remote service** (Streamable HTTP)\n\n> Think: **the vendor** — same server works with any MCP-compliant host (write once, use anywhere).",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "What is a Server?"
+      }
+    },
+    {
+      "id": "learning-note-LEARNING-LOG.md-5",
+      "type": "learning-note",
+      "chunk": "## What's the difference between stdio and HTTP transports?\n| | **stdio** | **Streamable HTTP** |\n|---|---|---|\n| **Server runs as** | Subprocess launched by the client | Independent process |\n| **Message channel** | `stdin`/`stdout`, newline-delimited JSON-RPC (single shared bidirectional channel) | Each JSON-RPC message = HTTP POST; response is a single JSON object **or** a per-request SSE stream |\n| **Clients served** | Typically one (the launching host) | Many clients concurrently |\n| **Reach** | Local, same machine only | Remote / networked deployments |\n| **Security model** | OS permissions (process isolation) | TLS + OAuth 2.1 (Bearer tokens) |\n| **Logging rule** | stdout is protocol-only — log to **stderr** (`print()`/`console.log()` corrupts the stream) | Log freely; stdout isn't the wire |\n| **Extra headers (2026-07-28)** | n/a | `Mcp-Method` on every request; `Mcp-Name` for `tools/call`, `resources/read`, `prompts/get` |\n\n> **Rule of thumb:** same machine → stdio; anything over a network → Streamable HTTP.\n> (Legacy **HTTP+SSE** with its two-endpoint design is deprecated — replaced by Streamable HTTP.)\n\n\n**Date:** 2026.08.13\n\n**What I learned (facts):**\n- the introduction basics of MCP and its structure\n\n**What I understood (concepts):**\n- client-server aspect\n- roles\n\n**What confused me (questions):**\n- transport layer\n\n**What I'd do differently:**\n- i have an urge to write the cheat sheet and these lessons into a paper notebook :D So it sticks better :D as this is still nothing compared to the whole content here :D",
+      "meta": {
+        "source": "LEARNING-LOG.md",
+        "section": "What's the difference between stdio and HTTP transports?"
       }
     },
     {
@@ -8767,285 +9382,6 @@
       "meta": {
         "source": "MCPA-SCENARIO-REASONING-GUIDE.md",
         "section": "Source boundary"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-0",
-      "type": "learning-note",
-      "chunk": "# MCPA Training Bot - Learning Journal",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "(top-level)"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-1",
-      "type": "learning-note",
-      "chunk": "## How to Use This Journal\nAfter each task or phase, fill in what you learned. This is YOUR space to reflect!\n\n**Format:**\n- What I learned (facts)\n- What I understood (concepts)\n- What confused me (questions)\n- What I'd do differently (reflections)\n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "How to Use This Journal"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-2",
-      "type": "learning-note",
-      "chunk": "## Phase 0: Foundation > Task 0.1: What is MCP?\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 0: Foundation > Task 0.1: What is MCP?"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-3",
-      "type": "learning-note",
-      "chunk": "## Phase 0: Foundation > Task 0.2: Local Environment Setup\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 0: Foundation > Task 0.2: Local Environment Setup"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-4",
-      "type": "learning-note",
-      "chunk": "## Phase 0: Foundation > Task 0.3: Architecture Understanding\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 0: Foundation > Task 0.3: Architecture Understanding"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-5",
-      "type": "learning-note",
-      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.1: Project Structure\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 1: Knowledge Base (RAG) > Task 1.1: Project Structure"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-6",
-      "type": "learning-note",
-      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.2: ChromaDB Setup\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 1: Knowledge Base (RAG) > Task 1.2: ChromaDB Setup"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-7",
-      "type": "learning-note",
-      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.3: Document Loader\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 1: Knowledge Base (RAG) > Task 1.3: Document Loader"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-8",
-      "type": "learning-note",
-      "chunk": "## Phase 1: Knowledge Base (RAG) > Task 1.4: RAG Testing\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 1: Knowledge Base (RAG) > Task 1.4: RAG Testing"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-9",
-      "type": "learning-note",
-      "chunk": "## Phase 2: Quiz Engine > Task 2.1: Question Schema\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 2: Quiz Engine > Task 2.1: Question Schema"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-10",
-      "type": "learning-note",
-      "chunk": "## Phase 2: Quiz Engine > Task 2.2: Question Bank\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 2: Quiz Engine > Task 2.2: Question Bank"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-11",
-      "type": "learning-note",
-      "chunk": "## Phase 2: Quiz Engine > Task 2.3: Quiz MCP Server\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 2: Quiz Engine > Task 2.3: Quiz MCP Server"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-12",
-      "type": "learning-note",
-      "chunk": "## Phase 2: Quiz Engine > Task 2.4: Difficulty Levels\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 2: Quiz Engine > Task 2.4: Difficulty Levels"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-13",
-      "type": "learning-note",
-      "chunk": "## Phase 3: Chat Interface > Task 3.1: UI Choice\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 3: Chat Interface > Task 3.1: UI Choice"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-14",
-      "type": "learning-note",
-      "chunk": "## Phase 3: Chat Interface > Task 3.2: Basic Interface\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 3: Chat Interface > Task 3.2: Basic Interface"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-15",
-      "type": "learning-note",
-      "chunk": "## Phase 3: Chat Interface > Task 3.3: Frontend-Backend Connection\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 3: Chat Interface > Task 3.3: Frontend-Backend Connection"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-16",
-      "type": "learning-note",
-      "chunk": "## Phase 4: Progress Tracking > Task 4.1: Progress Schema\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 4: Progress Tracking > Task 4.1: Progress Schema"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-17",
-      "type": "learning-note",
-      "chunk": "## Phase 4: Progress Tracking > Task 4.2: Dashboard\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 4: Progress Tracking > Task 4.2: Dashboard"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-18",
-      "type": "learning-note",
-      "chunk": "## Phase 5: Smart Features > Task 5.1: Adaptive Difficulty\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 5: Smart Features > Task 5.1: Adaptive Difficulty"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-19",
-      "type": "learning-note",
-      "chunk": "## Phase 5: Smart Features > Task 5.2: Spaced Repetition\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 5: Smart Features > Task 5.2: Spaced Repetition"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-20",
-      "type": "learning-note",
-      "chunk": "## Phase 5: Smart Features > Task 5.3: Scenario Questions\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 5: Smart Features > Task 5.3: Scenario Questions"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-21",
-      "type": "learning-note",
-      "chunk": "## Phase 6: Polish & Documentation > Task 6.1-6.5: Final Documentation\n**Date:** ___________\n\n**What I learned (facts):**\n- \n- \n- \n\n**What I understood (concepts):**\n- \n- \n\n**What confused me (questions):**\n- \n- \n\n**What I'd do differently:**\n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Phase 6: Polish & Documentation > Task 6.1-6.5: Final Documentation"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-22",
-      "type": "learning-note",
-      "chunk": "## Final Reflections > What I want to learn next:\n- \n- \n- \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Final Reflections > What I want to learn next:"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-23",
-      "type": "learning-note",
-      "chunk": "## Key Learnings Summary\nAfter completing the project, summarize your top 10 learnings:\n\n1. \n2. \n3. \n4. \n5. \n6. \n7. \n8. \n9. \n10. \n\n---",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Key Learnings Summary"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG-TEMPLATE.md-24",
-      "type": "learning-note",
-      "chunk": "## Quotes to Remember\nAdd quotes that resonated with you:\n\n> \"Quote here\" - Source\n\n> \"Quote here\" - Source\n\n> \"Quote here\" - Source\n\n---\n\n*Started: 2026-08-13*\n*Completed: ___________*\n*Total time invested: ___________*",
-      "meta": {
-        "source": "LEARNING-LOG-TEMPLATE.md",
-        "section": "Quotes to Remember"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-0",
-      "type": "learning-note",
-      "chunk": "#  Day 1\r\n\r\n**Author:** Student\r\n**Date:** Aug 13, 2026\r\n\r\n---\r\n\r\nMCP stands for Model Context Protocol. It's an open-source and community-backed standard to connect AI apps (e.g. Claude, ChatGPT/Goose) to data sources (e.g. local files, search engines), tools and workflows. This enables AI applications not only to retrieve and provide information but also to perform tasks and interact with other apps. In short - MCP provides an access standard to external systems using a server-client architecture.\r\n\r\n---",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "(top-level)"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-1",
-      "type": "learning-note",
-      "chunk": "## Key Concepts from Day 1:\r\n- **MCP** = A standard protocol for AI-to-tool communication\r\n- **Server** = Provides tools, resources, prompts\r\n- **Client** = Connects to servers, requests capabilities\r\n- **Transport** = How messages travel (stdio, HTTP)",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "Key Concepts from Day 1:\r"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-2",
-      "type": "learning-note",
-      "chunk": "## What is a Host?\r\nThe **host** is the AI application the user actually runs — e.g., Claude Desktop, an IDE, or an agent like Goose. It acts as the **container and coordinator**:\r\n\r\n- Creates and manages one or more **client** instances (one per server connection)\r\n- Controls connection permissions and lifecycle\r\n- Enforces security policies and consent requirements\r\n- Handles user authorization decisions\r\n- Coordinates the AI/LLM integration (decides what context and tools the model sees)\r\n- Aggregates context across all connected servers\r\n\r\n> Think: **the manager** — it hires the employees (clients) and decides the rules.",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "What is a Host?\r"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-3",
-      "type": "learning-note",
-      "chunk": "## What is a Client?\r\nA **client** is a protocol component *inside the host* that maintains a **dedicated 1:1 connection with exactly one server**:\r\n\r\n- Communicates with exactly one server (host spawns a new client per server)\r\n- Attaches the protocol version and capabilities to every request (`_meta`, 2026-07-28)\r\n- Routes protocol messages bidirectionally\r\n- Manages subscriptions and notifications\r\n- Maintains the security boundary between servers\r\n\r\n> Think: **the employee** assigned to exactly one vendor.\r\n> **Cardinality:** Host → many clients; each client → one server.",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "What is a Client?\r"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-4",
-      "type": "learning-note",
-      "chunk": "## What is a Server?\r\nA **server** is a program that provides specialized context and capabilities to AI applications:\r\n\r\n- Exposes the three primitives: **tools** (model-controlled functions), **resources** (application-controlled data), **prompts** (user-controlled templates)\r\n- Operates independently with a focused responsibility\r\n- Requests client input (elicitation) via `InputRequiredResult` within a reply (MRTR)\r\n- Must respect security constraints\r\n- Can be a **local process** (stdio subprocess) or a **remote service** (Streamable HTTP)\r\n\r\n> Think: **the vendor** — same server works with any MCP-compliant host (write once, use anywhere).",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "What is a Server?\r"
-      }
-    },
-    {
-      "id": "learning-note-LEARNING-LOG.md-5",
-      "type": "learning-note",
-      "chunk": "## What's the difference between stdio and HTTP transports?\r\n| | **stdio** | **Streamable HTTP** |\r\n|---|---|---|\r\n| **Server runs as** | Subprocess launched by the client | Independent process |\r\n| **Message channel** | `stdin`/`stdout`, newline-delimited JSON-RPC (single shared bidirectional channel) | Each JSON-RPC message = HTTP POST; response is a single JSON object **or** a per-request SSE stream |\r\n| **Clients served** | Typically one (the launching host) | Many clients concurrently |\r\n| **Reach** | Local, same machine only | Remote / networked deployments |\r\n| **Security model** | OS permissions (process isolation) | TLS + OAuth 2.1 (Bearer tokens) |\r\n| **Logging rule** | stdout is protocol-only — log to **stderr** (`print()`/`console.log()` corrupts the stream) | Log freely; stdout isn't the wire |\r\n| **Extra headers (2026-07-28)** | n/a | `Mcp-Method` on every request; `Mcp-Name` for `tools/call`, `resources/read`, `prompts/get` |\r\n\r\n> **Rule of thumb:** same machine → stdio; anything over a network → Streamable HTTP.\r\n> (Legacy **HTTP+SSE** with its two-endpoint design is deprecated — replaced by Streamable HTTP.)\r\n\r\n\r\n**Date:** 2026.08.13\r\n\r\n**What I learned (facts):**\r\n- the introduction basics of MCP and its structure\r\n\r\n**What I understood (concepts):**\r\n- client-server aspect\r\n- roles\r\n\r\n**What confused me (questions):**\r\n- transport layer\r\n\r\n**What I'd do differently:**\r\n- i have an urge to write the cheat sheet and these lessons into a paper notebook :D So it sticks better :D as this is still nothing compared to the whole content here :D",
-      "meta": {
-        "source": "LEARNING-LOG.md",
-        "section": "What's the difference between stdio and HTTP transports?\r"
       }
     },
     {

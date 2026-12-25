@@ -80,7 +80,7 @@
           "text": "Use only ElicitRequest, CreateMessageRequest or ListRootsRequest inside inputRequests"
         }
       ],
-      "explanation": "A and B are MUSTs and C is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it.",
+      "explanation": "Including inputRequests or requestState, and using only the three allowed request types, are MUSTs; asking again instead of returning an error is a SHOULD. Servers MUST NOT assume clients will fulfil the requests or retry at all, and SHOULD ignore unrecognised extra information rather than reject it.",
       "tags": [
         "mrtr",
         "server-duties"

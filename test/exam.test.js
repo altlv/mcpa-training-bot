@@ -7,6 +7,7 @@
  * - Concurrent access
  */
 
+require('./support/results-dir');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const http = require('http');
@@ -457,9 +458,9 @@ describe('Practice Exam API', () => {
       assert.strictEqual(res.body.overtime, false, 'Fast submission should not be overtime');
     });
 
-    it('should save results to data/results directory', async () => {
+    it('should save results to the results directory', async () => {
       const fs = require('fs');
-      const resultsDir = path.join(__dirname, '../data/results');
+      const resultsDir = process.env.MCPA_RESULTS_DIR;
       const beforeFiles = new Set(fs.readdirSync(resultsDir));
       const session = await freshSession();
       const submitTime = Date.now();

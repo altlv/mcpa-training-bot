@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { ExamPage } from './pages/ExamPage.js';
 import {
   mockTags,
+  mockTopics,
   mockQuizSingleFirst,
   buildSubmitResponse,
 } from './fixtures/mock-data.js';

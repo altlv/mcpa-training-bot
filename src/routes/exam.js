@@ -10,9 +10,8 @@
 
 const express = require('express');
 const router = express.Router();
-const fs = require('fs');
-const path = require('path');
 const questionService = require('../services/questionService');
+const { saveResult } = require('../services/resultsStore');
 
 // In-memory exam sessions
 const examSessions = new Map();
@@ -40,8 +39,8 @@ const EXAM_DOMAINS = [
     id: 'ecosystem',
     name: 'Use Cases & Ecosystem',
     weight: 0.20,
-    chapters: [9, 13, 14],
-    description: 'Inspector, Extensions, Registry'
+    chapters: [9, 13, 14, 17],
+    description: 'Inspector, Extensions, Registry, Agentic Ecosystem'
   },
   {
     id: 'fundamentals',
@@ -327,10 +326,6 @@ router.post('/exam/submit', (req, res) => {
       .sort((a, b) => a.percentage - b.percentage);
 
     // Save results to file
-    const resultsDir = path.join(__dirname, '../../data/results');
-    if (!fs.existsSync(resultsDir)) {
-      fs.mkdirSync(resultsDir, { recursive: true });
-    }
     const resultFile = {
       sessionId,
       type: 'practice-exam',
@@ -341,7 +336,7 @@ router.post('/exam/submit', (req, res) => {
       score: correct,
       percentage,
       domainResults: Object.values(domainResults),
-      questions: questionResults.map(r => ({
+      results: questionResults.map(r => ({
         questionId: r.questionId,
         tags: r.tags,
         examDomain: r.examDomain,
@@ -350,10 +345,7 @@ router.post('/exam/submit', (req, res) => {
         correctAnswer: r.correctAnswer
       }))
     };
-    fs.writeFileSync(
-      path.join(resultsDir, `exam_${Date.now()}.json`),
-      JSON.stringify(resultFile, null, 2)
-    );
+    saveResult('exam', resultFile);
 
     res.json({
       score: correct,

@@ -47,23 +47,8 @@ const { SearchIndex } = require('../services/searchIndex');
 const searchIndex = new SearchIndex(path.join(__dirname, '../..'));
 searchIndex.load();
 
-// Load quiz results history
-const resultsDir = path.join(__dirname, '../../data/results');
-if (!fs.existsSync(resultsDir)) {
-  fs.mkdirSync(resultsDir, { recursive: true });
-}
-
-function loadQuizResults() {
-  try {
-    const files = fs.readdirSync(resultsDir).filter(f => f.endsWith('.json'));
-    return files.map(f => {
-      const data = JSON.parse(fs.readFileSync(path.join(resultsDir, f), 'utf8'));
-      return data;
-    });
-  } catch (e) {
-    return [];
-  }
-}
+// Quiz and exam history, read through the store that also writes it
+const { loadResults } = require('../services/resultsStore');
 
 // ==================== TOOLS ====================
 
@@ -356,7 +341,7 @@ server.registerTool(
   },
   async ({ min_questions }) => {
     const threshold = min_questions || 2;
-    const allResults = loadQuizResults();
+    const allResults = loadResults();
     
     if (allResults.length === 0) {
       return {

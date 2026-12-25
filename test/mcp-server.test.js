@@ -5,6 +5,7 @@
  * Quality bar: Every test proves specific behavior, not just "didn't crash"
  */
 
+require('./support/results-dir');
 const { describe, it, before, after } = require('node:test');
 const assert = require('node:assert');
 const { spawn } = require('child_process');

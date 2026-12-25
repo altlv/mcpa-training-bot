@@ -73,7 +73,7 @@ const MESSAGES = {
     },
   }),
   toolsList: (id) => ({ jsonrpc: "2.0", id, method: "tools/list" }),
-  resourcesList: (id) => ({ jsonrpc: "2.0", id, method: "resources/list" }),
+  resourcesList: (id, cursor) => ({ jsonrpc: "2.0", id, method: "resources/list", ...(cursor === undefined ? {} : { params: { cursor } }) }),
   templatesList: (id) => ({ jsonrpc: "2.0", id, method: "resources/templates/list" }),
   promptsList: (id) => ({ jsonrpc: "2.0", id, method: "prompts/list" }),
   callTool: (id, name, args) => ({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args || {} } }),
@@ -128,6 +128,7 @@ function flowsFor() {
       { label: "always_fails", primitive: "error", expect: "isError:true RESULT - a failure the model can read and act on", build: () => MESSAGES.callTool(nextId(), "always_fails", {}) },
       { label: "throws_unexpected", primitive: "error", expect: "contained as isError:true; the session survives", build: () => MESSAGES.callTool(nextId(), "throws_unexpected", {}) },
       { label: "resources/read unknown uri", primitive: "error", expect: "-32602 (resource not found; clients may still accept legacy -32002)", build: () => MESSAGES.readResource(nextId(), "weather://nope") },
+      { label: "resources/list made-up cursor", primitive: "error", expect: "-32602 - a cursor is only valid if this server issued it", build: () => MESSAGES.resourcesList(nextId(), "not-a-real-cursor") },
       { label: "prompts/get missing argument", primitive: "error", expect: "-32602 - a required prompt argument was not supplied", build: () => MESSAGES.getPrompt(nextId(), "plan_outdoor_activity", {}) },
     );
   }
@@ -161,6 +162,7 @@ function flowsFor() {
       actions: [
         { label: "tools/list", primitive: "tools", expect: "tools with name + inputSchema (the contract the model reads)", build: () => MESSAGES.toolsList(nextId()) },
         { label: "resources/list", primitive: "resources", expect: "resources with uri + mimeType - data, not actions (a server may expose none: an empty list is valid)", build: () => MESSAGES.resourcesList(nextId()) },
+        ...(state.resourceCursor === undefined ? [] : [{ label: "resources/list next page", primitive: "resources", expect: "the next page: the nextCursor from the last reply goes back as params.cursor", build: () => MESSAGES.resourcesList(nextId(), state.resourceCursor) }]),
         { label: "resources/templates/list", primitive: "resources", expect: "URI templates (none declared here - an empty list)", build: () => MESSAGES.templatesList(nextId()) },
         { label: "prompts/list", primitive: "prompts", expect: "prompts with the arguments the user will fill in (an empty list is valid)", build: () => MESSAGES.promptsList(nextId()) },
       ],
@@ -444,28 +446,21 @@ function renderLabs() {
 
     const meta = document.createElement("div");
     meta.className = "lab-meta";
-    meta.append(badge(lab.transport, ""));
     meta.append(badge(lab.era === "modern" ? "2026-07-28" : "initialize", `era-${lab.era}`));
-    meta.append(badge(lab.origin === "subprocess" ? "spawned" : lab.origin === "remote" ? "remote" : "localhost" + (lab.port ? ":" + lab.port : ""), "origin"));
     if (lab.auth) meta.append(badge("OAuth", "auth"));
     if (lab.running) meta.append(badge("live", "live"));
     if (lab.pending) meta.append(badge("pending", "pending"));
     card.append(meta);
 
-    // Secondary facts as one quiet line instead of more badges.
+    // Everything else is a tooltip: the card's job is to be picked, and the name says the transport.
     const facts = [
+      lab.origin === "subprocess" ? "spawned here" : lab.origin === "remote" ? "remote" : "localhost" + (lab.port ? ":" + lab.port : ""),
       lab.pending,
       lab.upstream ? "calls " + lab.upstream : null,
       // Deprecated FEATURES, which is what "legacy" should mean - not the transport.
       ...(lab.deprecated || []).map((feature) => "deprecated: " + feature.split(" (")[0]),
     ].filter(Boolean);
-    if (facts.length > 0) {
-      const line = document.createElement("p");
-      line.className = "lab-facts";
-      line.textContent = facts.join(" · ");
-      line.title = facts.join(" · ");
-      card.append(line);
-    }
+    card.title = facts.join(" · ");
 
     if (lab.pending) card.disabled = true;
     else card.addEventListener("click", () => selectLab(lab.id));
@@ -481,6 +476,7 @@ async function selectLab(labId) {
   state.currentLabId = labId;
   state.tools = [];
   state.resources = [];
+  state.resourceCursor = undefined;
   state.prompts = [];
   state.toolSchemas = {};
   state.promptArgs = {};
@@ -613,8 +609,12 @@ function appendEntry(entry) {
     state.toolSchemas = Object.fromEntries(message.result.tools.map((tool) => [tool.name, tool.inputSchema]));
     renderFlows();
   }
+  // Asking without a cursor starts the list again, so forget the pages of the previous read.
+  if (message.method === "resources/list" && (message.params || {}).cursor === undefined) state.resources = [];
   if (message.result && Array.isArray(message.result.resources)) {
-    state.resources = message.result.resources.map((resource) => resource.uri);
+    // Pages add up: replacing the list would leave only the last page to pick from.
+    state.resources = [...new Set([...state.resources, ...message.result.resources.map((resource) => resource.uri)])];
+    state.resourceCursor = message.result.nextCursor;
     renderFlows();
   }
   if (message.result && Array.isArray(message.result.prompts)) {
@@ -727,6 +727,8 @@ function appendEntry(entry) {
   if (kind === "response" && message.result && message.result.resultType === "input_required") {
     renderMtrrHelper(message);
   }
+
+  window.dispatchEvent(new CustomEvent("lab:entry", { detail: entry }));
 }
 
 function selectEntry(entry, node) {
@@ -996,7 +998,7 @@ function renderElicitationHelper(request) {
 async function send(message, quiet = false) {
   if (!state.sessionId) {
     setHint("No live session — pick a lab first.", "error");
-    return;
+    return false;
   }
   const response = await fetch(api(`/${state.currentLabId}/send`), {
     method: "POST",
@@ -1006,10 +1008,29 @@ async function send(message, quiet = false) {
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     setHint(body.error || `refused (HTTP ${response.status})`, "error");
-    return;
+    return false;
   }
   if (!quiet) setHint("sent", "ok");
+  return true;
 }
+
+/** What the challenge view (lab-challenge-ui.js) may use of this page's session. */
+window.protocolLab = {
+  selectLab,
+  send,
+  nextId,
+  hint: () => el("compose-hint").textContent,
+  hideHelpers: () => { el("mtrr-helper").hidden = true; },
+  /** true once the session is live and the legacy handshake, if any, has finished. */
+  async ready() {
+    for (let waited = 0; waited < 15000; waited += 100) {
+      if (!state.sessionId) return false;
+      if (state.pendingInitializeId === null) return true;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return false;
+  },
+};
 
 // ---------------------------------------------------------------- wiring
 

@@ -95,6 +95,13 @@
     .review-card .rev-answers .wrong-ans { color: var(--seal-red-dark, #8C1A1F); text-decoration: line-through; }
     .review-card .rev-explain { font-size: .85em; color: var(--ink-soft, #4A443E); background: #f9f9f9; padding: 8px 12px; border-radius: 6px; margin-top: 8px; }
 
+    .rev-lab { display: inline-block; padding: 12px 0 4px; font-size: .9em; color: var(--ink); }
+    .resume-box { border: 1px solid var(--border-color); border-left: 4px solid var(--seal-red); background: var(--bg-secondary); padding: 16px 20px; margin: 0 0 20px; }
+    .resume-box[hidden] { display: none; }
+    .resume-box p { margin: 0 0 12px; }
+    .link-btn { background: none; border: none; font: inherit; color: var(--ink-soft); text-decoration: underline; cursor: pointer; padding: 8px 12px; }
+    .time-up { background: var(--secondary-light); padding: 10px 16px; margin-bottom: 16px; }
+
     @media (max-width: 900px) { .navigator { display: none !important; } }
     /* During a running exam the navigation still works, but it asks first. */
     body.exam-running .site-nav a { opacity: .55; }
@@ -138,7 +145,12 @@
       <thead><tr><th>Domain</th><th>Weight</th><th>Questions</th><th>Pool</th></tr></thead>
       <tbody></tbody>
     </table>
-    <button class="start-btn" onclick="startExam()">Start Practice Exam</button>
+    <div id="resume-box" class="resume-box" hidden>
+      <p id="resume-text"></p>
+      <button class="start-btn" id="resume-btn" onclick="resumeExam()">Resume exam</button>
+      <button class="link-btn" onclick="discardExam()">Discard it</button>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startExam()">Start Practice Exam</button>
   </div>
 
   <!-- ── Exam Screen ── -->
@@ -161,6 +173,8 @@
   <!-- ── Results Screen ── -->
   <div id="results-screen" style="display:none"></div>
 
+<script src="js/escape.js"></script>
+<script src="js/lab-challenges.js"></script>
 <script>
 const API = '';
 let examState = {
@@ -169,8 +183,70 @@ let examState = {
   answers: {},
   timeLimitMs: 0,
   startedAt: null,
-  timerInterval: null
+  timerInterval: null,
+  submitting: false
 };
+
+// ── Saved progress ──
+// The clock is wall time, so a refresh costs nothing but also buys no extra minutes.
+const SAVE_KEY = 'mcpa-practice-exam';
+
+function saveProgress() {
+  try {
+    const { sessionId, questions, answers, timeLimitMs, startedAt } = examState;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ sessionId, questions, answers, timeLimitMs, startedAt }));
+  } catch { /* private window or full storage: the exam still works, it just cannot be resumed */ }
+}
+
+function savedExam() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    return saved && saved.sessionId && Array.isArray(saved.questions) && saved.questions.length ? saved : null;
+  } catch { return null; }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(SAVE_KEY); } catch { /* nothing to clear */ }
+}
+
+function offerResume() {
+  const saved = savedExam();
+  document.getElementById('resume-box').hidden = !saved;
+  document.getElementById('start-btn').hidden = !!saved;
+  if (!saved) return;
+  const left = saved.timeLimitMs - (Date.now() - saved.startedAt);
+  const answered = Object.keys(saved.answers).length + ' of ' + saved.questions.length + ' answered';
+  document.getElementById('resume-text').textContent = left > 0
+    ? 'You have an exam in progress: ' + answered + ', ' + Math.ceil(left / 60000) + ' min left.'
+    : 'The time for your last exam ran out: ' + answered + '. You can still see the result.';
+  document.getElementById('resume-btn').textContent = left > 0 ? 'Resume exam' : 'See the result';
+}
+
+function discardExam() {
+  clearProgress();
+  offerResume();
+}
+
+function resumeExam() {
+  const saved = savedExam();
+  if (!saved) return offerResume();
+  Object.assign(examState, saved);
+  showExam();
+}
+
+function showExam() {
+  examState.submitting = false;
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('exam-screen').style.display = 'block';
+  examNavGuard.arm();
+  renderQuestions();
+  renderNav();
+  updateProgress();
+  updateNav();
+  startTimer();
+}
+
+offerResume();
 
 // ── Load domain info on landing ──
 (async function loadDomains() {
@@ -193,6 +269,7 @@ async function startExam() {
   try {
     const resp = await fetch(API + '/api/exam/start', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
     const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'HTTP ' + resp.status);
     
     examState.sessionId = data.sessionId;
     examState.questions = data.questions;
@@ -200,13 +277,8 @@ async function startExam() {
     examState.timeLimitMs = data.timeLimitMinutes * 60 * 1000;
     examState.startedAt = Date.now();
 
-    document.getElementById('landing').style.display = 'none';
-    document.getElementById('exam-screen').style.display = 'block';
-    examNavGuard.arm();
-    
-    renderQuestions();
-    renderNav();
-    startTimer();
+    saveProgress();
+    showExam();
   } catch (e) {
     alert('Failed to start exam: ' + e.message);
   }
@@ -219,16 +291,18 @@ function renderQuestions() {
   
   examState.questions.forEach((q, i) => {
     const card = document.createElement('div');
-    card.className = 'question-card';
+    const chosen = [].concat(examState.answers[q.id] || []);
+    card.className = 'question-card' + (chosen.length ? ' answered' : '');
     card.id = 'q-' + q.id;
     
     const isMulti = q.type === 'multi_select';
     
     let optionsHtml = q.options.map(o => {
-      return '<label class="option" data-qid="' + q.id + '" data-letter="' + o.letter + '">' +
-        '<input type="' + (isMulti ? 'checkbox' : 'radio') + '" name="q_' + q.id + '" value="' + o.letter + '" onchange="selectAnswer(\'' + q.id + '\', \'' + o.letter + '\', ' + isMulti + ')">' +
+      const picked = chosen.includes(o.letter);
+      return '<label class="option' + (picked ? ' selected' : '') + '" data-qid="' + q.id + '" data-letter="' + o.letter + '">' +
+        '<input type="' + (isMulti ? 'checkbox' : 'radio') + '" name="q_' + q.id + '" value="' + o.letter + '"' + (picked ? ' checked' : '') + ' onchange="selectAnswer(\'' + q.id + '\', \'' + o.letter + '\', ' + isMulti + ')">' +
         '<span class="opt-letter">' + o.letter + '.</span>' +
-        '<span class="opt-text">' + o.text + '</span>' +
+        '<span class="opt-text">' + escapeHtml(o.text) + '</span>' +
       '</label>';
     }).join('');
 
@@ -240,7 +314,7 @@ function renderQuestions() {
           (isMulti ? '<span class="type-badge">Multi-select</span>' : '') +
         '</span>' +
       '</div>' +
-      '<div class="q-text">' + q.question + '</div>' +
+      '<div class="q-text">' + escapeHtml(q.question) + '</div>' +
       '<div class="options">' + optionsHtml + '</div>';
     
     container.appendChild(card);
@@ -270,6 +344,7 @@ function selectAnswer(qid, letter, isMulti) {
   // Update card border
   const card = document.getElementById('q-' + qid);
   if (card) card.classList.toggle('answered', !!examState.answers[qid]);
+  saveProgress();
   
   updateProgress();
   updateNav();
@@ -283,6 +358,7 @@ function updateProgress() {
 
 // ── Timer ──
 function startTimer() {
+  clearInterval(examState.timerInterval);
   examState.timerInterval = setInterval(updateTimer, 1000);
   updateTimer();
 }
@@ -302,7 +378,7 @@ function updateTimer() {
   
   if (remaining <= 0) {
     clearInterval(examState.timerInterval);
-    submitExam();
+    timeUp();
   }
 }
 
@@ -334,14 +410,29 @@ function toggleNav() {
   document.getElementById('navigator').classList.toggle('visible');
 }
 
+// ── Time is up ──
+// No question to answer and no way to keep going: the answers lock, then they are handed in.
+function timeUp() {
+  document.querySelectorAll('#questions-container input').forEach((input) => { input.disabled = true; });
+  const note = document.createElement('p');
+  note.className = 'time-up';
+  note.setAttribute('role', 'status');
+  note.textContent = 'Time is up. Your answers are locked and are being submitted.';
+  document.getElementById('questions-container').prepend(note);
+  submitExam({ timeUp: true });
+}
+
 // ── Submit ──
-async function submitExam() {
+async function submitExam({ timeUp = false } = {}) {
+  if (examState.submitting) return;
   const unanswered = examState.questions.length - Object.keys(examState.answers).length;
-  if (unanswered > 0 && !confirm('You have ' + unanswered + ' unanswered question(s). Submit anyway?')) {
+  if (!timeUp && unanswered > 0 && examState.timeLimitMs > Date.now() - examState.startedAt && !confirm('You have ' + unanswered + ' unanswered question(s). Submit anyway?')) {
     return;
   }
   
-  clearInterval(examState.timerInterval);
+  // confirm() can sit open past the deadline, so the timer may have submitted already.
+  if (examState.submitting) return;
+  examState.submitting = true;
   
   try {
     const resp = await fetch(API + '/api/exam/submit', {
@@ -350,9 +441,24 @@ async function submitExam() {
       body: JSON.stringify({ sessionId: examState.sessionId, answers: examState.answers })
     });
     const data = await resp.json();
+    if (data.code === 'SESSION_NOT_FOUND' || data.code === 'ALREADY_SUBMITTED') {
+      // Exam sessions live in the server's memory, so a restart ends them for good.
+      clearInterval(examState.timerInterval);
+      clearProgress();
+      examNavGuard.release();
+      alert(data.code === 'ALREADY_SUBMITTED'
+        ? 'This exam was already submitted.'
+        : 'The app was restarted since this exam began, so it can no longer be scored. Please start a new one.');
+      location.reload();
+      return;
+    }
+    if (!resp.ok) throw new Error(data.error || 'HTTP ' + resp.status);
+    clearInterval(examState.timerInterval);
+    clearProgress();
     showResults(data);
   } catch (e) {
-    alert('Failed to submit exam: ' + e.message);
+    examState.submitting = false;
+    alert('Failed to submit exam: ' + e.message + '. Your answers are still here - press Submit Exam to try again.');
   }
 }
 
@@ -370,7 +476,7 @@ const examNavGuard = {
     document.querySelectorAll('.site-nav a').forEach((link) => {
       link.addEventListener('click', (event) => {
         if (!examNavGuard.armed) return;
-        const ok = confirm('Leave the exam? The timer is running and your answers are not saved.');
+        const ok = confirm('Leave the exam? Your answers are saved, but the clock keeps running.');
         if (!ok) event.preventDefault();
         else examNavGuard.release();
       });
@@ -402,18 +508,28 @@ function showResults(data) {
     '</div>';
   }).join('');
   
+  const answerText = (r, letters) => [].concat(letters || []).map((letter) => {
+    const option = (r.options || []).find((o) => o.letter === letter);
+    return letter + '. ' + escapeHtml(option ? option.text : '');
+  }).join('<br>') || '—';
+
+  // A new tab, because this result exists nowhere else on screen once the page is left.
+  const labLink = (r) => {
+    const match = r.isCorrect ? null : LabChallenges.challengeForQuestion(r.questionId);
+    return match ? '<a class="rev-lab" target="_blank" rel="noopener" href="labs.html?challenge=' + match.challenge.id + '">Try it on a real server (opens a new tab)</a>' : '';
+  };
+
   let reviewHtml = data.results.map((r, i) => {
     const cls = r.isCorrect ? 'correct' : 'incorrect';
-    let yourAns = Array.isArray(r.yourAnswer) ? r.yourAnswer.join(', ') : (r.yourAnswer || '—');
-    let correctAns = Array.isArray(r.correctAnswer) ? r.correctAnswer.join(', ') : r.correctAnswer;
     return '<div class="review-card ' + cls + '">' +
-      '<div class="rev-q">Q' + (i + 1) + ': ' + r.question + '</div>' +
+      '<div class="rev-q">Q' + (i + 1) + ': ' + escapeHtml(r.question) + '</div>' +
       '<div class="rev-answers">' +
-        'Your answer: <span class="' + (r.isCorrect ? 'correct-ans' : 'wrong-ans') + '">' + yourAns + '</span>' +
-        (r.isCorrect ? '' : ' — Correct: <span class="correct-ans">' + correctAns + '</span>') +
+        '<div>Your answer: <span class="' + (r.isCorrect ? 'correct-ans' : 'wrong-ans') + '">' + answerText(r, r.yourAnswer) + '</span></div>' +
+        (r.isCorrect ? '' : '<div>Correct: <span class="correct-ans">' + answerText(r, r.correctAnswer) + '</span></div>') +
       '</div>' +
       '<div style="font-size:.8em;color:var(--text-secondary, #6B645C);margin-top:4px">' + r.examDomainName + '</div>' +
-      (r.isCorrect ? '' : '<div class="rev-explain">' + r.explanation + '</div>') +
+      (r.isCorrect ? '' : '<div class="rev-explain">' + escapeHtml(r.explanation) + '</div>') +
+      labLink(r) +
     '</div>';
   }).join('');
   

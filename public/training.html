@@ -413,6 +413,7 @@
       </div>
     </div>
 
+  <script src="js/escape.js"></script>
   <script>
     // ===== Training Mode App =====
     const API = '';  // same origin
@@ -605,7 +606,7 @@
           <div class="${classes}" data-letter="${opt.letter}" data-qid="${q.id}" data-input="${inputType}">
             <input type="${inputType}" name="q-${q.id}" value="${opt.letter}" ${checked} ${answered ? 'disabled' : ''}>
             <span class="option-letter">${opt.letter}</span>
-            <span class="option-text">${opt.text}</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
           </div>
         `;
       }).join('');
@@ -697,7 +698,7 @@
 
       const correctText = ca.join(', ');
       const explanationHtml = q.explanation
-        ? `<div class="explanation"><strong>📖 Explanation:</strong> ${q.explanation}</div>`
+        ? `<div class="explanation"><strong>📖 Explanation:</strong> ${escapeHtml(q.explanation)}</div>`
         : '';
       $answerFeedback.className = `answer-feedback ${isCorrect ? 'correct' : 'incorrect'}`;
       $answerFeedback.innerHTML = `
@@ -742,13 +743,13 @@
         const correctText = ca.join(', ');
         const correctLabels = q.options
           .filter(o => ca.includes(o.letter))
-          .map(o => o.letter + '. ' + o.text).join('\n');
+          .map(o => o.letter + '. ' + escapeHtml(o.text)).join('\n');
         $modalCorrectAnswer.innerHTML = '<strong>Correct answer:</strong> ' + correctText + (correctLabels ? '<br><small>' + correctLabels + '</small>' : '');
         $modalCorrectAnswer.classList.remove('hidden');
       }
 
       if (q.explanation) {
-        $modalExplanation.innerHTML = '<strong>📖</strong> ' + q.explanation;
+        $modalExplanation.innerHTML = '<strong>📖</strong> ' + escapeHtml(q.explanation);
         $modalExplanation.classList.remove('hidden');
       } else {
         $modalExplanation.classList.add('hidden');
@@ -915,7 +916,7 @@
       const div = document.createElement('div');
       div.className = `chat-message ${role}`;
       // Simple markdown-ish rendering
-      div.innerHTML = text
+      div.innerHTML = escapeHtml(text)
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/`(.*?)`/g, '<code>$1</code>')
         .replace(/\n/g, '<br>');

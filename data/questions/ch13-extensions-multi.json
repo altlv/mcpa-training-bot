@@ -23,7 +23,7 @@
         },
         {
           "letter": "B",
-          "text": "A breaking change to an extension reuses its identifier with a new version field"
+          "text": "Extensions are advertised in a dedicated Mcp-Extensions HTTP header"
         },
         {
           "letter": "C",
@@ -38,7 +38,7 @@
           "text": "Clients advertise extensions in clientCapabilities.extensions on each request"
         }
       ],
-      "explanation": "A, B and C are the mechanics. Extensions are always disabled by default and require explicit opt-in, and an unavoidable breaking change takes a new identifier, such as one suffixed -v2.",
+      "explanation": "Clients advertise extensions on every request and servers advertise theirs in server/discover; an empty settings object means support with no extra settings. Extensions are always disabled by default and need explicit opt-in. There is no extensions header.",
       "tags": [
         "extensions",
         "negotiation"
@@ -80,7 +80,7 @@
           "text": "Both require the client to poll repeatedly for the final result"
         }
       ],
-      "explanation": "Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so D is wrong. Only Tasks involves polling; MRTR's answer arrives as the retry's response.",
+      "explanation": "Tasks signal with resultType \"task\" (a CreateTaskResult) and only then report input_required inside tasks/get, so the two do not share a signal on the original response. Only Tasks involves polling; MRTR's answer arrives as the retry's response.",
       "tags": [
         "tasks",
         "mrtr"

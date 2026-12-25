@@ -106,19 +106,35 @@ carries text only. Both halves are asserted by `wire.test.ts` and broken on purp
 | Primitive | What |
 |---|---|
 | **Tools** | `get_alerts`, `get_forecast` — plus the MRTR and error-case tools listed above |
-| **Resources** | `weather://alert-severity`, `weather://units` — static reference text, no network call |
+| **Resources** | `weather://alert-severity`, `units`, `alert-types`, `wind-scale`, `coordinates` — static reference text, no network call, **listed two to a page** |
 | **Prompts** | `plan_outdoor_activity`, `explain_alert` — expand into messages, run nothing |
 
 The prompts deliberately cite the resources, so a client that reads `weather://alert-severity`
 first hands the model the same vocabulary the prompt is asking about. Tools act, resources
 inform, prompts compose — three different doors onto the same subject.
 
+## Paging
+
+`resources/list` returns two resources and a `nextCursor`; send that back as `params.cursor` until a
+reply has none. The SDK's own handler sends everything at once and ignores any cursor, so
+`src/server.ts` replaces it with `src/paging.ts`. Two choices worth knowing:
+
+- **The cursor names the last item sent, not an offset.** With an offset, adding or removing a
+  resource between two requests would repeat or skip one.
+- **A cursor this server did not issue gets `-32602`**, and that includes an empty string. The spec
+  says SHOULD; answering with page one instead would send a client round in circles.
+
+A cursor that is not even a string never reaches our code: SDK 2.0.0 rejects it while parsing, with
+`-32603` where `-32602` would fit better. Observed, not tested, because it is not ours to fix.
+
+The other lists fit on one page and still use the SDK's handlers, so they ignore cursors.
+
 ## Coverage map — which era is tested where
 
 | Suite | Era | Transport | Covers |
 |---|---|---|---|
 | `src/tests/wire.test.ts` | legacy (`initialize`) | stdio | stdout discipline, tool inventory, `isError` vs `-32602`, the capability gate, the legacy server-request shape |
-| `src/tests/http.test.ts` | **modern (2026-07-28)** | Streamable HTTP, own port | `server/discover` + `supportedVersions`, the `_meta` envelope, `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name`, `-32020`, refusal without a version header, `405` on `GET`/`DELETE`, **MRTR `input_required`**, sealed `requestState` |
+| `src/tests/http.test.ts` | **modern (2026-07-28)** | Streamable HTTP, own port | `server/discover` + `supportedVersions`, the `_meta` envelope, `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name`, `-32020`, refusal without a version header, `405` on `GET`/`DELETE`, **MRTR `input_required`**, sealed `requestState`, **paging to the end and refused cursors** |
 
 The stdio entry serves the legacy era, so the modern tests deliberately target `src/http.ts`
 and spawn it on a scratch port — a running lab on 3001 is never disturbed.

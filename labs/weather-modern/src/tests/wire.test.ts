@@ -457,10 +457,18 @@ test("should list the reference resources when the client asks", async () => {
   const peer = new StdioPeer();
   try {
     await peer.handshake();
-    peer.send({ jsonrpc: "2.0", id: 12, method: "resources/list" });
-    const reply = (await peer.waitFor((m) => m.id === 12)) as any;
-    const uris: string[] = reply.result.resources.map((resource: any) => resource.uri);
-    for (const expected of ["weather://alert-severity", "weather://units"]) {
+    // The list comes in pages, so a client that stops at the first reply misses most of it.
+    const uris: string[] = [];
+    let cursor: string | undefined;
+    for (let id = 12; id < 22; id++) {
+      peer.send({ jsonrpc: "2.0", id, method: "resources/list", ...(cursor === undefined ? {} : { params: { cursor } }) });
+      const reply = (await peer.waitFor((m) => m.id === id)) as any;
+      uris.push(...reply.result.resources.map((resource: any) => resource.uri));
+      cursor = reply.result.nextCursor;
+      if (cursor === undefined) break;
+    }
+    assert.equal(cursor, undefined, "the list never ended");
+    for (const expected of ["weather://alert-severity", "weather://units", "weather://coordinates"]) {
       assert.ok(uris.includes(expected), "resources/list is missing: " + expected);
     }
   } finally { peer.stop(); }

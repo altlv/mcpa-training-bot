@@ -219,7 +219,7 @@
       "chapter": 10,
       "type": "mcq",
       "difficulty": "hard",
-      "question": "A client sends MCP-Protocol-Version: 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020?",
+      "question": "A client sends a request whose MCP-Protocol-Version header and _meta both say 2025-06-18 to a server that implements only 2026-07-28. What comes back, and how is it different from -32020?",
       "options": [
         {
           "letter": "A",
@@ -238,7 +238,7 @@
           "text": "400 with -32020, because any version problem is a header mismatch; -32022 is for bad transports"
         }
       ],
-      "explanation": "-32022 UnsupportedProtocolVersion is returned with HTTP 400 when the advertised revision is not supported. -32020 HeaderMismatch is a different fault: the headers and the JSON-RPC body disagree, for example Mcp-Name not matching the tool in params.",
+      "explanation": "When header and body agree on a revision the server does not implement, the answer is HTTP 400 with -32022 UnsupportedProtocolVersion and the list of supported versions. -32020 HeaderMismatch is a different fault: a required header is missing or disagrees with the JSON-RPC body, for example Mcp-Name not matching the tool in params.",
       "tags": [
         "debugging",
         "-32022"

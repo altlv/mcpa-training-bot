@@ -38,7 +38,7 @@
           "text": "A feature is automatically removed in the first revision after its window ends"
         }
       ],
-      "explanation": "Deprecation needs a SEP with rationale and migration path; removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum.",
+      "explanation": "Deprecation needs a SEP with a rationale and a migration path (or an explicit statement that none is needed); removal happens at Core Maintainer discretion after the window; restoration is possible through a superseding SEP. SDK support timelines are governed by each SDK's own policy, and features may stay Deprecated far longer than the minimum.",
       "tags": [
         "lifecycle",
         "states"
@@ -80,7 +80,7 @@
           "text": "Mcp-Session-Id becoming mandatory on every POST"
         }
       ],
-      "explanation": "A, B and C are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all.",
+      "explanation": "server/discover, subscriptions/listen and the required resultType are major changes in the changelog. Sessions and Mcp-Session-Id were removed in the same revision, and MCP does not use JSON-RPC batches at all.",
       "tags": [
         "changelog",
         "2026-07-28"
