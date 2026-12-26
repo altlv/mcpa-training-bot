@@ -22,11 +22,15 @@ const REPO_ROOT = path.join(__dirname, '..', '..');
 
 const MODERN_REVISION = '2026-07-28';
 
-/** The whitelist. Nothing outside this list can be started. */
+/**
+ * The whitelist. Nothing outside this list can be started.
+ * The page lists labs in THIS order: 2025 protocol first, then 2026-07-28, easiest first in each.
+ */
 const REGISTRY = [
   {
     id: 'mcpa-stdio',
-    name: 'quiz bot server · stdio',
+    name: 'Quiz bot',
+    learn: 'Start here: the handshake, then every kind of request',
     origin: 'subprocess',
     upstream: null,
     // What this server actually uses that the spec is retiring. Note it is a FEATURE,
@@ -39,7 +43,8 @@ const REGISTRY = [
   },
   {
     id: 'weather-stdio',
-    name: 'weather lab · stdio',
+    name: 'Weather, local program',
+    learn: 'A live API, and a server that asks you back',
     origin: 'subprocess',
     upstream: 'api.weather.gov',
     transport: 'stdio',
@@ -49,7 +54,8 @@ const REGISTRY = [
   },
   {
     id: 'weather-http',
-    name: 'weather lab · HTTP',
+    name: 'Weather, over HTTP',
+    learn: 'The same server without a handshake: compare the two',
     origin: 'localhost',
     port: 3001,
     startHint: 'cd labs/weather-modern && npm run build && npm run start:http',
@@ -62,8 +68,22 @@ const REGISTRY = [
     args: ['labs/weather-modern/build/http.js'],
   },
   {
+    // A third-party server on the public internet - the "real deployment" counterpart to
+    // weather-http. Probed 2026-09-15: server/discover answers supportedVersions ["2026-07-28"],
+    // and a 2025 initialize is still served (dual-era), unlike our strict lab.
+    id: 'open-meteo-remote',
+    name: 'Open-Meteo',
+    learn: 'A real server on the internet, not ours',
+    origin: 'remote',
+    upstream: 'api.open-meteo.com',
+    transport: 'http',
+    era: 'modern',
+    url: 'https://open-meteo.caseyjhand.com/mcp',
+  },
+  {
     id: 'oauth-http',
-    name: 'oauth lab · HTTP',
+    name: 'OAuth sign-in',
+    learn: 'A server that refuses you until you sign in',
     origin: 'localhost',
     port: 3003,
     startHint: 'cd labs/oauth-local && npm install && npm run build',
@@ -81,20 +101,9 @@ const REGISTRY = [
     },
   },
   {
-    // A third-party server on the public internet - the "real deployment" counterpart to
-    // weather-http. Probed 2026-09-15: server/discover answers supportedVersions ["2026-07-28"],
-    // and a 2025 initialize is still served (dual-era), unlike our strict lab.
-    id: 'open-meteo-remote',
-    name: 'open-meteo · remote',
-    origin: 'remote',
-    upstream: 'api.open-meteo.com',
-    transport: 'http',
-    era: 'modern',
-    url: 'https://open-meteo.caseyjhand.com/mcp',
-  },
-  {
     id: 'gmail-http',
-    name: 'gmail draft · HTTP',
+    name: 'Gmail draft',
+    learn: 'Writes real drafts: needs your Google account',
     origin: 'localhost',
     port: 3002,
     startHint: 'cd labs/gmail-draft && npm run start:http',
@@ -122,6 +131,7 @@ function publicLab(lab) {
   return {
     id: lab.id,
     name: lab.name,
+    learn: lab.learn,
     transport: lab.transport,
     era: lab.era,
     // Transport is not locality: origin says where the server process runs, upstream says
@@ -418,31 +428,35 @@ router.post('/:id/send', async (req, res) => {
   const { message: sent, added } = withModernEnvelope(message);
   const headers = modernHeaders(sent);
   if (session.oauth && session.oauth.token) headers.authorization = `Bearer ${session.oauth.token}`;
+  // The HTTP details come after the message they carried; `about` is its id (null: a notification).
+  const about = sent.id ?? null;
+  emit(session, { direction: 'down', message: sent });
   if (added) {
-    emit(session, { direction: 'system', text: 'added the per-request _meta envelope - the modern era has no initialize, every request carries it' });
+    emit(session, { direction: 'system', about, text: 'added the per-request _meta envelope - the modern era has no initialize, every request carries it' });
   }
   emit(session, {
     direction: 'system',
+    about,
     text: `POST ${lab.url}  ` + ['MCP-Protocol-Version', 'Mcp-Method', 'Mcp-Name']
       .filter((key) => headers[key] !== undefined)
       .map((key) => `${key}: ${headers[key]}`)
       .join(' · ') +
       (lab.auth ? (headers.authorization ? ` · Authorization: Bearer ${redactToken(session.oauth.token)}` : ' · (no Authorization header)') : ''),
   });
-  emit(session, { direction: 'down', message: sent });
 
   try {
     const response = await fetch(lab.url, { method: 'POST', headers, body: JSON.stringify(sent) });
     const text = await response.text();
     emit(session, {
       direction: 'system',
+      about,
       text: response.status === 202
         ? 'HTTP 202 Accepted - no body: a notification gets no JSON-RPC reply'
         : `HTTP ${response.status} ${response.headers.get('content-type') || ''}`.trim(),
     });
     const challenge = response.headers.get('www-authenticate');
     if (challenge) {
-      emit(session, { direction: 'http', text: `WWW-Authenticate: ${challenge}` });
+      emit(session, { direction: 'http', about, text: `WWW-Authenticate: ${challenge}` });
       if (session.oauth) session.oauth.lastChallenge = challenge;
       else if (lab.auth) session.oauth = { token: null, grantedScopes: [], lastChallenge: challenge, prm: null, asMetadata: null, lastFlow: null, lastCode: null };
     }
@@ -471,7 +485,7 @@ router.post('/:id/send', async (req, res) => {
     }
     return res.json({ ok: true, status: response.status });
   } catch (error) {
-    emit(session, { direction: 'system', text: `request failed: ${error.message}` });
+    emit(session, { direction: 'system', about, text: `request failed: ${error.message}` });
     return res.status(502).json({
       error:
         'could not reach the local MCP endpoint ' + lab.url + ': ' + error.message +

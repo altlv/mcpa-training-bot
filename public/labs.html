@@ -52,18 +52,15 @@
 
     <!-- 1. labs rail -->
     <aside class="labs-rail" aria-label="Labs">
-      <h2 class="pane-title">Labs</h2>
+      <h2 class="pane-title">Servers</h2>
       <ul id="lab-list" class="lab-list"></ul>
 
       <details class="rail-help">
-        <summary>How to read the cards</summary>
-        <p><strong>Transport is not locality.</strong> <code>stdio</code> is a process spawned here;
-          <code>http</code> is an endpoint — localhost or remote.</p>
-        <p><strong>Era</strong> is what the server serves: <code>initialize</code> (2025 handshake) or
-          <code>2026-07-28</code> (per-request <code>_meta</code>, no handshake).</p>
-        <p>Hover a card for its port and upstream: <strong>"calls …"</strong> is the server's own outbound call, never the client's.
-          <strong>Deprecated</strong> marks retiring features (logging, roots, sampling — SEP-2577).</p>
-        <p><strong>OAuth</strong> labs refuse calls without a token: walk the OAuth flow group first.</p>
+        <summary>About these servers</summary>
+        <p>Within each protocol the easiest server comes first. The first two run as programs on
+          this computer and talk over <code>stdio</code>; the rest answer over HTTP.</p>
+        <p>Hover a card for its port and the service it calls.
+          <strong>Deprecated</strong> marks features the protocol is retiring (logging, roots, sampling).</p>
       </details>
     </aside>
 
@@ -72,7 +69,7 @@
       <div id="mtrr-helper" class="mtrr-helper" hidden></div>
       <div id="oauth-helper" class="oauth-helper" hidden></div>
 
-      <h2 class="pane-title">Send something</h2>
+      <h2 class="pane-title">Steps, in protocol order</h2>
       <div id="flow-map" class="flow-map"></div>
 
       <div class="detail-head">
@@ -92,7 +89,7 @@
       <!-- Send stays outside the fold: hiding it made it look broken. -->
       <div class="compose-row">
         <button id="btn-send" class="btn btn-primary" type="button" disabled>Send message</button>
-        <span class="hint" id="compose-hint">Pick a lab on the left to start a session.</span>
+        <span class="hint" id="compose-hint">Pick a server on the left to start a session.</span>
       </div>
     </section>
 
@@ -109,10 +106,11 @@
         </div>
       </header>
       <ol id="transcript" class="transcript hide-stderr" aria-live="polite"></ol>
-      <p class="empty-state" id="transcript-empty">Start a lab and send a message — every line sent and received lands here.</p>
+      <p class="empty-state" id="transcript-empty">Pick a server and send a message. Each request appears here with its response.</p>
     </section>
   </main>
 
+  <script src="js/lab-exchanges.js"></script>
   <script src="js/labs.js"></script>
   <script src="js/lab-challenges.js"></script>
   <script src="js/lab-challenge-ui.js"></script>

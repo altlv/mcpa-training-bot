@@ -57,8 +57,14 @@ switch to **Explore**. The backend
   is reused) and stopped with the session. The page opens with `server/discover`; each POST
   gets the `_meta` envelope plus `MCP-Protocol-Version` / `Mcp-Method` / `Mcp-Name`, and the
   transcript shows them exactly as sent
-- each lab gets its own flows: a happy path, lists, invoke (arguments pre-filled from the
-  schema, editable before Send), MRTR (weather), failures — including live NWS 400/404s
+- servers are grouped by protocol, 2025 first, easiest first in each group
+- the steps are numbered in protocol order: handshake (or OAuth sign-in and `server/discover`),
+  lists, calls (arguments pre-filled from the schema, editable before Send), elicitation or
+  MRTR, cancellation, then failures — including live NWS 400/404s
+- the transcript keeps each response with its request, along with anything the server asked
+  meanwhile and every MRTR round. `public/js/lab-exchanges.js` holds the rules
+- cancelling works only while a request is running, and only over stdio: over HTTP a client
+  cancels by closing the response stream, so there is no message to send
 - the page answers what a server asks: the MRTR helper retries under a new id, and a legacy
   `elicitation/create` request opens an answer panel
 

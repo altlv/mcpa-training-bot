@@ -22,9 +22,22 @@ const SUITES = [
   'test/api.test.js',
   'test/results.test.js',
   'test/lab-challenges.test.js',
+  'test/lab-exchanges.test.js',
 ];
 
 const MUTATIONS = [
+  {
+    name: 'id spaces (file a server request under our request with the same id)',
+    file: 'public/js/lab-exchanges.js',
+    find: 'const exchange = running() || open(message.method',
+    replace: 'const exchange = ours.get(message.id) || open(message.method',
+  },
+  {
+    name: 'cancellation (offer a request that already has its answer)',
+    file: 'public/js/lab-exchanges.js',
+    find: "exchange.phase !== 'handshake' && (exchange.status === 'waiting' || exchange.status === 'asking')",
+    replace: "exchange.phase !== 'handshake'",
+  },
   {
     name: 'whitelist secrecy (hand the browser each lab\'s argv)',
     file: 'src/routes/labs.js',

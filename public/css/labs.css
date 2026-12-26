@@ -497,3 +497,24 @@ body:not(.exploring) .nav-inspector { display: none; }
   .transcript-pane { min-height: 0; }
   .transcript { max-height: 60vh; }
 }
+
+/* ============================================
+   Protocol order: servers grouped by protocol, messages grouped by exchange
+   ============================================ */
+.lab-era { display: flex; flex-direction: column; font-size: var(--font-size-small); }
+.lab-era:not(:first-child) { margin-top: var(--spacing-md); }
+.lab-era span, .lab-learn { font-size: 12px; color: var(--text-secondary); line-height: 1.35; }
+.flow-group > summary .badge { margin-left: var(--spacing-sm); text-transform: none; letter-spacing: 0; }
+
+.transcript { gap: var(--spacing-md); }
+.exchange { border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-primary); }
+.exchange-head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-md); border-bottom: 1px solid var(--border-color); overflow-wrap: anywhere; }
+.exchange-steps { list-style: none; margin: 0; padding: 0; }
+.exchange-steps .entry { box-shadow: none; border-radius: 0; }
+.exchange-steps .entry + .entry { border-top: 1px dashed var(--border-color); }
+.exchange-steps .entry.system { background: none; padding-top: 4px; padding-bottom: 4px; }
+.exchange-steps .entry.system .entry-head { display: none; }
+@media (max-width: 1200px) { .lab-list .lab-era { flex: 0 0 150px; margin-top: 0; justify-content: center; } }
+/* Red means it went wrong; an ordinary reply is not an alarm. */
+.entry.up { border-left-color: var(--hairline, #D9D2C4); }
+.entry.up.kind-error { border-left-color: var(--error-color); }
